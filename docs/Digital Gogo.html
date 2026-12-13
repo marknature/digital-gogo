@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Digital Gogo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1d1e22; --ink-2:#4a4f5c; --ink-3:#7b8090;
+  --surface:#ffffff; --bg:rgba(255,255,255,.75); --cream:#f2f0eb; --cream-2:#e7e4dd;
+  --line:rgba(29,30,34,.09); --line-2:rgba(29,30,34,.17);
+  --glass:rgba(255,255,255,.55); --glass-strong:rgba(255,255,255,.82); --glass-line:rgba(255,255,255,.7);
+  --pill:#252522; --on-pill:#ffffff;
+  --green:#344D3C; --green-soft:#e2ebe3; --olive:#5f6b52; --terra:#B87559; --terra-soft:#f6e6de;
+  --gold:#B69A63; --gold-soft:#f3ecdc; --on-green:#ffffff;
+  --shadow:0 1px 2px rgba(20,24,40,.06),0 12px 32px -14px rgba(20,24,40,.28);
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r-s:10px; --r-m:18px; --r-l:26px;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:0;
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --ink:#f1f2f5; --ink-2:#bcc0cb; --ink-3:#8b909d;
+  --surface:#25272e; --bg:rgba(30,32,38,.75); --cream:#2d3038; --cream-2:#373a44;
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.16);
+  --glass:rgba(26,29,38,.5); --glass-strong:rgba(30,33,42,.86); --glass-line:rgba(255,255,255,.09);
+  --pill:#f1f2f5; --on-pill:#1d1e22;
+  --green:#9cc0a6; --green-soft:#24302a; --olive:#b2bda3; --terra:#e0a084; --terra-soft:#3b2a24;
+  --gold:#d6bd86; --gold-soft:#35301f; --on-green:#12130f;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 14px 34px -14px rgba(0,0,0,.6); color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --ink:#f1f2f5; --ink-2:#bcc0cb; --ink-3:#8b909d;
+  --surface:#25272e; --bg:rgba(30,32,38,.75); --cream:#2d3038; --cream-2:#373a44;
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.16);
+  --glass:rgba(26,29,38,.5); --glass-strong:rgba(30,33,42,.86); --glass-line:rgba(255,255,255,.09);
+  --pill:#f1f2f5; --on-pill:#1d1e22;
+  --green:#9cc0a6; --green-soft:#24302a; --olive:#b2bda3; --terra:#e0a084; --terra-soft:#3b2a24;
+  --gold:#d6bd86; --gold-soft:#35301f; --on-green:#12130f;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 14px 34px -14px rgba(0,0,0,.6); color-scheme:dark; }
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:#a9bfe2;color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:var(--green)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+img{max-width:100%}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.muted{color:var(--ink-2)} .faint{color:var(--ink-3)} .small{font-size:13px}
+
+/* chevron frieze: the Great Zimbabwe wall pattern, used sparingly */
+.frieze{height:10px;opacity:.55;background-repeat:repeat-x;background-size:20px 10px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 9 L10 1 L20 9' fill='none' stroke='%23B69A63' stroke-width='1.4'/%3E%3C/svg%3E")}
+
+/* sky: a live backdrop that follows the time of day */
+#sky{position:fixed;inset:0;z-index:0;overflow:hidden;transition:background 1.2s ease}
+#sky[data-sky="day"]{background:radial-gradient(120% 80% at 60% 18%,rgba(255,255,255,.55),transparent 60%),linear-gradient(180deg,#c4d3ec 0%,#a8bfe3 38%,#8fb0dd 64%,#aebdd3 100%)}
+#sky[data-sky="dawn"]{background:radial-gradient(120% 80% at 50% 20%,rgba(255,250,240,.6),transparent 60%),linear-gradient(180deg,#cfd3e6 0%,#e9d2c6 45%,#f2dcc2 72%,#e4d4c4 100%)}
+#sky[data-sky="dusk"]{background:radial-gradient(110% 70% at 40% 85%,rgba(255,214,170,.55),transparent 60%),linear-gradient(180deg,#aab4cf 0%,#cdb5b9 42%,#e6b995 74%,#d9a47c 100%)}
+#sky[data-sky="night"]{background:radial-gradient(120% 70% at 70% 10%,rgba(120,140,200,.18),transparent 60%),linear-gradient(180deg,#0d1322 0%,#172038 46%,#232d45 80%,#2a3142 100%)}
+#sky .cl{position:absolute;border-radius:50%;background:rgba(255,255,255,.6);filter:blur(46px);animation:drift 80s ease-in-out infinite alternate}
+#sky[data-sky="night"] .cl{background:rgba(160,175,220,.07)}
+#sky[data-sky="dusk"] .cl{background:rgba(255,236,220,.45)}
+@keyframes drift{to{transform:translate3d(6vw,-2vh,0) scale(1.08)}}
+#app{position:relative;height:100%;z-index:1}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid var(--glass-line)}
+.topbar{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;pointer-events:none}
+.topbar > *{pointer-events:auto}
+.round{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--ink);text-decoration:none;position:relative}
+.round svg{width:20px;height:20px}
+.tabs-top{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;padding:4px;border-radius:99px}
+.tabs-top a{padding:10px 20px;border-radius:99px;color:var(--ink-2);font-weight:600;text-decoration:none;font-size:15px;transition:background .2s,color .2s}
+.tabs-top a.on{background:var(--pill);color:var(--on-pill)}
+.top-right{display:flex;gap:10px;align-items:center}
+.search-pill{height:46px;padding:0 20px;border-radius:99px;font-weight:500;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.search-pill svg{width:17px;height:17px}
+.avatar-btn{width:46px;height:46px;border-radius:50%;padding:0;position:relative;border:2px solid var(--glass-line);overflow:visible}
+.avatar-btn img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.avatar-btn .dot{position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:var(--terra);border:2px solid var(--surface)}
+.clock{position:fixed;left:clamp(24px,3.6vw,52px);top:50%;transform:translateY(-55%);z-index:1;font:400 clamp(40px,3.7vw,54px)/1.02 var(--sans);letter-spacing:-.035em;color:var(--ink);pointer-events:none;white-space:nowrap}
+#sky[data-sky="night"] ~ #app .clock{color:#eef0f6}
+main{position:relative;z-index:2;height:100%;overflow:auto}
+.view{max-width:1000px;margin:84px auto 40px;padding:32px 36px 48px;background:var(--glass-strong);-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);border:1px solid var(--glass-line);border-radius:30px;box-shadow:var(--shadow)}
+.icon-btn{width:34px;height:34px;display:inline-grid;place-items:center;border-radius:10px;color:var(--ink-2)}
+.icon-btn:hover{background:var(--cream);color:var(--ink)}
+.icon-btn svg{width:18px;height:18px}
+.side,.mobile-bar,.bottom-nav{display:none}
+
+/* buttons */
+.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 14px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);font-weight:500;font-size:14px;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-3)}
+.btn.primary{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink-2)}
+.btn.ghost:hover{background:var(--cream);color:var(--ink)}
+.btn.danger{color:var(--terra);border-color:color-mix(in srgb,var(--terra) 40%,transparent)}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn svg{width:16px;height:16px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:99px;border:1px solid var(--line-2);background:var(--surface);font-size:14px;color:var(--ink-2)}
+.chip:hover{color:var(--ink);border-color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+
+/* status pills */
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--cream);color:var(--ink-2);white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--green-soft);color:var(--green)}
+.pill.wait{background:var(--gold-soft);color:color-mix(in srgb,var(--gold) 75%,var(--ink))}
+.pill.bad{background:var(--terra-soft);color:var(--terra)}
+.pill.live{background:var(--green-soft);color:var(--olive)}
+.pill.live::before{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+
+/* cards & panels */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:18px}
+.section-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:36px 0 14px}
+.section-h h2{font-size:22px}
+.grid{display:grid;gap:14px}
+
+/* composer */
+.composer{background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-l);box-shadow:var(--shadow);padding:14px 14px 10px;transition:border-color .2s}
+.composer:focus-within{border-color:var(--gold)}
+.composer textarea{width:100%;border:0;outline:0;background:transparent;resize:none;min-height:28px;max-height:240px;font-size:16px;line-height:1.5;padding:4px 6px}
+.composer .row{display:flex;align-items:center;gap:4px;margin-top:6px}
+.composer .send{margin-left:auto;width:38px;height:38px;border-radius:12px;background:var(--green);color:var(--on-green);display:grid;place-items:center}
+.composer .send[disabled]{opacity:.4;cursor:default}
+.composer .send svg{width:18px;height:18px}
+.composer .stop{margin-left:auto}
+.attachments{display:flex;flex-wrap:wrap;gap:6px;margin:4px 4px 2px}
+.att{display:inline-flex;align-items:center;gap:6px;background:var(--cream);border-radius:8px;padding:4px 6px 4px 8px;font-size:13px;max-width:240px}
+.att span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att img{width:26px;height:26px;border-radius:5px;object-fit:cover}
+.partial{color:var(--ink-3);font-style:italic;padding:0 6px;font-size:14px}
+.mic.on{background:var(--terra-soft);color:var(--terra)}
+
+/* home */
+.hello{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.hello h1{font-size:clamp(30px,4.4vw,44px);line-height:1.1;max-width:24ch}
+.hello .date{color:var(--ink-2);margin-top:8px}
+.hello .tools{display:flex;gap:4px;align-items:center}
+.view > .frieze{margin:22px 0 26px;max-width:220px}
+.attn{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.acard{display:flex;flex-direction:column;gap:10px;border-left:3px solid var(--gold)}
+.acard.urgent{border-left-color:var(--terra)}
+.acard.calm{border-left-color:var(--olive)}
+.acard .ctx{font-size:15.5px}
+.acard .src{font-size:12.5px;color:var(--ink-3)}
+.acard .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.panels{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.panel h3{font-size:18px;display:flex;align-items:center;gap:8px}
+.panel .ph{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.panel .ph .grow{flex:1}
+.plist{list-style:none;margin:0;padding:0}
+.plist li{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.plist li:first-child{border-top:0}
+.plist .t{flex:1;min-width:0}
+.plist .t b{font-weight:500;display:block}
+.plist .t small{color:var(--ink-3)}
+.check{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line-2);flex:none;display:grid;place-items:center;margin-top:2px;background:var(--surface)}
+.check:hover{border-color:var(--green)}
+.check.done{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.check svg{width:13px;height:13px}
+.empty-mini{color:var(--ink-3);font-size:14px;padding:6px 0}
+.customizing .panel{outline:1.5px dashed var(--gold);outline-offset:3px}
+.welcome{padding:26px;display:grid;gap:10px;grid-column:1/-1;background:var(--cream);border:0}
+.welcome h3{font-size:22px}
+
+/* list rows */
+.rows{display:flex;flex-direction:column}
+.rowi{display:flex;align-items:center;gap:12px;padding:12px 4px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.rowi:first-child{border-top:0}
+.rowi .grow{flex:1;min-width:0}
+.rowi .grow b{font-weight:500}
+.rowi .when{font-size:13px;color:var(--ink-3);white-space:nowrap}
+a.rowi:hover{background:var(--cream);border-radius:10px}
+.prio{width:8px;height:8px;border-radius:50%;flex:none;background:var(--line-2)}
+.prio.high{background:var(--terra)} .prio.medium{background:var(--gold)} .prio.low{background:var(--olive)}
+
+/* chat: one calm column over the sky */
+.chatwrap{height:100%;display:flex;flex-direction:column}
+.thread{flex:1;min-height:0;overflow:auto;padding:84px 16px 10px;transition:padding-top .35s ease}
+.chatwrap.with-sess .thread{padding-top:462px}
+.chatwrap.with-pill .thread{padding-top:130px}
+.thread-inner{width:min(512px,100%);margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
+.daysep{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--ink-3);margin:10px 0 4px}
+.daysep::before{content:"";width:100%;border-top:1px solid var(--line-2);margin-bottom:12px}
+.ctx-chip{align-self:center;display:inline-flex;gap:8px;align-items:center;padding:7px 14px;border-radius:99px;font-size:13px;color:var(--ink-2);text-decoration:none}
+.msg{animation:rise .28s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.msg.user{align-self:flex-end;max-width:85%;color:var(--ink-2);padding:11px 17px;border-radius:24px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.msg.user .atts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.msg.ai .body{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.msg.ai .body > .rc,.msg.ai .body > .run{width:100%}
+.bubble{background:var(--surface);color:var(--ink);border-radius:24px;padding:13px 18px;max-width:85%;box-shadow:0 1px 2px rgba(20,24,40,.05);font-size:15px}
+.receipt{align-self:flex-end;font-size:12.5px;color:var(--ink-3);display:flex;gap:6px;align-items:center;margin-top:-6px;padding-right:8px}
+#sky[data-sky="night"] ~ #app .receipt,#sky[data-sky="night"] ~ #app .daysep{color:#aeb4c4}
+.md{overflow-wrap:anywhere} .md p{margin:0 0 .7em} .md p:last-child{margin-bottom:0}
+.md ul,.md ol{margin:.2em 0 .8em;padding-left:1.3em} .md li{margin:.2em 0}
+.md h3,.md h4{font-weight:600;margin:.8em 0 .3em;font-size:16px}
+.md code{background:var(--cream);padding:1px 5px;border-radius:5px;font-size:.92em}
+.md pre{background:var(--cream);padding:12px;border-radius:10px;overflow-x:auto}
+.md pre code{background:none;padding:0}
+.thinking{color:var(--ink-3);display:flex;align-items:center;gap:8px}
+.dots{display:inline-flex;gap:3px} .dots i{width:4px;height:4px;border-radius:50%;background:currentColor;animation:pulse 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+.err-note{font-size:13.5px;color:var(--terra);background:var(--terra-soft);padding:9px 14px;border-radius:16px}
+.dock{position:relative;padding:8px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+.dock .composer{width:min(512px,100%);margin:0 auto}
+.jump{position:absolute;left:50%;top:-46px;transform:translateX(-50%);width:38px;height:38px;border-radius:50%;display:none;place-items:center;color:var(--ink);box-shadow:var(--shadow)}
+.jump svg{width:18px;height:18px}
+.jump.show{display:grid}
+.empty-chat{text-align:center;padding:20px 8px;color:var(--ink-2)}
+.empty-chat h3{font:500 26px var(--sans);letter-spacing:-.02em;color:var(--ink);margin:14px 0 6px}
+
+/* browser session window */
+#session-root{position:fixed;left:0;right:0;top:calc(70px + env(safe-area-inset-top,0px));z-index:15;pointer-events:none;display:flex;justify-content:center}
+.sess{pointer-events:auto;width:min(512px,calc(100% - 24px));height:378px;background:#fff;color:#1d1e22;border-radius:26px;box-shadow:0 20px 50px -18px rgba(20,24,40,.45),0 1px 2px rgba(0,0,0,.06);overflow:hidden;position:relative;display:flex;flex-direction:column;animation:sessIn .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes sessIn{from{opacity:0;transform:translateY(-10px) scale(.97)}}
+.sess-chrome{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;border-bottom:1px solid #eceef1;font-size:12px;color:#5f6470}
+.sess-addr{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:#f1f3f6;border-radius:99px;padding:6px 12px;overflow:hidden}
+.sess-addr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sess-addr svg{width:12px;height:12px;flex:none}
+.sess-id{font-variant-numeric:tabular-nums;font-weight:600;color:#1d1e22;white-space:nowrap}
+.sess-tag{background:#f3ecdc;color:#7a6331;border-radius:99px;padding:2px 8px;font-weight:600;white-space:nowrap}
+.sess-view{flex:1;position:relative;overflow:hidden;background:#fafbfc}
+.sess-prog{position:absolute;top:0;left:0;height:2px;background:#3a64d8;width:0;transition:width .8s ease}
+.sess[data-phase="load"] .sess-prog{width:70%}
+.sess[data-phase="fill"] .sess-prog,.sess[data-phase="click"] .sess-prog,.sess[data-phase="done"] .sess-prog,.sess[data-phase="stopped"] .sess-prog{width:100%;opacity:0;transition:width .3s,opacity .6s .3s}
+.sim-start{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#5f6470;font-size:13px;background:#fafbfc;transition:opacity .4s}
+.sim-start .spin{width:26px;height:26px;border-radius:50%;border:2px solid #d5d9e0;border-top-color:#3a64d8;animation:spin .8s linear infinite;margin:0 auto 10px}
+.sess:not([data-phase="start"]) .sim-start{opacity:0;pointer-events:none}
+.sim-page{padding:16px 20px;opacity:0;transform:translateY(6px);transition:opacity .45s,transform .45s}
+.sess:not([data-phase="start"]) .sim-page{opacity:1;transform:none}
+.sess[data-phase="load"] .sim-page{opacity:.45}
+.sim-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sim-h .ico{width:30px;height:30px;border-radius:9px;background:#eaf0fd;color:#3a64d8;display:grid;place-items:center;font-size:15px}
+.sim-h b{font-size:16px;font-weight:600}
+.sim-h small{display:block;color:#7b8090;font-size:12px;font-weight:400}
+.sim-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sf{border:1px solid #dcdfe5;border-radius:12px;padding:6px 10px;background:#fff;transition:border-color .25s,box-shadow .25s;min-width:0}
+.sf label{display:block;font-size:11px;color:#7b8090}
+.sf .v{font-size:14px;min-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1d1e22}
+.sf.on{border-color:#3a64d8;box-shadow:0 0 0 3px rgba(58,100,216,.14)}
+.sf .caret{display:none;width:1px;height:15px;background:#1d1e22;vertical-align:-2px;margin-left:1px;animation:pulse 1s steps(1) infinite}
+.sf.on .caret{display:inline-block}
+.sim-go{margin-top:12px;background:#1d1e22;color:#fff;border-radius:99px;padding:9px 18px;font-weight:600;font-size:14px;transition:transform .15s}
+.sess[data-phase="click"] .sim-go{transform:scale(.94);background:#3a64d8}
+.sim-result{position:absolute;left:12px;right:12px;bottom:12px;background:#fff;border:1px solid #e3e6eb;border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px -12px rgba(20,24,40,.3);transform:translateY(130%);transition:transform .5s cubic-bezier(.2,.8,.2,1);font-size:13.5px;color:#4a4f5c;padding-right:170px}
+.sess[data-phase="done"] .sim-result,.sess[data-phase="stopped"] .sim-result{transform:none}
+.sim-result b{display:block;color:#1d1e22;font-size:14px;margin-bottom:2px}
+.sim-result a{display:inline-block;margin-top:8px;background:#eaf0fd;color:#2c50b8;border-radius:99px;padding:6px 12px;font-weight:600;text-decoration:none}
+.sim-cursor{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(0,0,0,.25),inset 0 0 0 1.5px rgba(58,100,216,.5);opacity:0;transition:transform .5s cubic-bezier(.3,.7,.2,1),opacity .3s;pointer-events:none}
+.sim-cursor::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#3a64d8}
+.sess[data-phase="click"] .sim-cursor{box-shadow:0 0 0 8px rgba(58,100,216,.18),0 2px 8px rgba(0,0,0,.25)}
+.sess-ctrls{position:absolute;right:14px;bottom:14px;display:flex;gap:8px;z-index:3}
+.sctl{height:46px;min-width:46px;border-radius:99px;background:#1d1e22;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;font-weight:600;font-size:14px;box-shadow:0 6px 16px -6px rgba(0,0,0,.4)}
+.sctl svg{width:18px;height:18px}
+.sctl.round-c{padding:0;width:46px}
+.sess-plan{position:absolute;inset:0;background:rgba(255,255,255,.96);padding:16px 20px 70px;overflow:auto;opacity:0;pointer-events:none;transition:opacity .25s;z-index:2}
+.sess.plan-open .sess-plan{opacity:1;pointer-events:auto}
+.sess-plan h5{margin:0 0 8px;font-size:14px}
+.sess-plan ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.sess-plan li{display:flex;gap:10px;align-items:center;font-size:13.5px;padding:5px 0;color:#4a4f5c}
+.sess-plan .si{width:16px;height:16px;border-radius:50%;border:1.5px solid #cfd3da;display:grid;place-items:center;flex:none}
+.sess-plan .si svg{width:10px;height:10px}
+.sess-plan .completed{color:#1d1e22} .sess-plan .completed .si{background:#344D3C;border-color:#344D3C;color:#fff}
+.sess-plan .in_progress .si{border-color:#3a64d8;border-top-color:transparent;animation:spin .8s linear infinite}
+.sess-plan .blocked .si{border-color:#B87559;color:#B87559}
+.sess-pill{pointer-events:auto;display:inline-flex;gap:10px;align-items:center;padding:9px 16px;border-radius:99px;background:#1d1e22;color:#fff;font-size:13.5px;box-shadow:var(--shadow)}
+.sess-pill .live{width:8px;height:8px;border-radius:50%;background:#7fd19b;animation:pulse 1.2s infinite}
+.sess-card .sdot{width:30px;height:30px;border-radius:10px;background:#eaf0fd;color:#3a64d8;display:grid;place-items:center;flex:none}
+.sess-card .sdot svg{width:16px;height:16px}
+
+/* execution card */
+.run{border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface)}
+.run summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer}
+.run summary::-webkit-details-marker{display:none}
+.run summary .grow{flex:1;font-weight:500;font-size:14.5px}
+.run summary .chev{transition:transform .2s;color:var(--ink-3)} .run[open] summary .chev{transform:rotate(90deg)}
+.steps{list-style:none;margin:0;padding:2px 14px 12px 14px;display:flex;flex-direction:column;gap:2px;counter-reset:s}
+.steps li{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:5px 0}
+.steps .si{width:18px;height:18px;flex:none;border-radius:50%;display:grid;place-items:center;margin-top:1px;border:1.5px solid var(--line-2)}
+.steps .si svg{width:11px;height:11px}
+.steps .completed .si{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.steps .in_progress .si{border-color:var(--olive);border-top-color:transparent;animation:spin .8s linear infinite}
+.steps .waiting .si{border-color:var(--gold);background:var(--gold-soft)}
+.steps .failed .si,.steps .blocked .si{border-color:var(--terra);color:var(--terra)}
+.steps small{display:block;color:var(--ink-3)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* rich cards in chat */
+.rc{border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);overflow:hidden}
+.rc-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--cream) 55%,var(--surface))}
+.rc-h .grow{flex:1;min-width:0}
+.rc-h h4{margin:0;font:500 16px var(--serif)}
+.rc-h .kind{font-size:12px;color:var(--ink-3)}
+.rc-b{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.rc-f{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:14px}
+.kv dt{color:var(--ink-3)} .kv dd{margin:0;overflow-wrap:anywhere}
+.draft{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;max-height:280px;overflow:auto}
+.note{font-size:13px;color:var(--ink-2);background:var(--gold-soft);border-radius:9px;padding:8px 11px}
+.note.bad{background:var(--terra-soft);color:var(--terra)}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--ink-2);background:var(--bg)}
+.day{border-left:2px solid var(--gold);padding-left:12px}
+.day b{font-family:var(--serif);font-weight:500;font-size:16px}
+.day ul{list-style:none;margin:4px 0 0;padding:0}
+.day li{padding:3px 0;font-size:14px}
+.day li .tm{color:var(--ink-3);display:inline-block;min-width:64px}
+
+/* tabs, inputs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tabs button{padding:9px 14px;border-bottom:2px solid transparent;color:var(--ink-2);white-space:nowrap}
+.tabs button.on{border-color:var(--green);color:var(--ink);font-weight:600}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.field label{font-size:13px;font-weight:600;color:var(--ink-2)}
+.field .hint{font-size:12.5px;color:var(--ink-3)}
+.input,select.input,textarea.input{width:100%;background:var(--bg);border:1px solid var(--line-2);border-radius:10px;padding:9px 11px;outline:0}
+.input:focus{border-color:var(--gold)}
+textarea.input{min-height:90px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.toggle{position:relative;width:40px;height:23px;border-radius:99px;background:var(--line-2);flex:none;transition:background .2s}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle.on{background:var(--green)} .toggle.on::after{transform:translateX(17px)}
+.toggle[disabled]{opacity:.45;cursor:not-allowed}
+.setrow{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.setrow:first-of-type{border-top:0}
+.setrow .grow{flex:1}
+.setrow .grow small{display:block;color:var(--ink-3)}
+.seg{display:inline-flex;background:var(--cream);border-radius:10px;padding:3px}
+.seg button{padding:6px 14px;border-radius:8px;font-size:14px;color:var(--ink-2)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.settings{display:grid;grid-template-columns:200px 1fr;gap:32px}
+.settings nav{display:flex;flex-direction:column;gap:2px;position:sticky;top:0;align-self:start}
+.settings nav button{text-align:left;padding:8px 12px;border-radius:9px;color:var(--ink-2)}
+.settings nav button.on{background:var(--cream);color:var(--ink);font-weight:600}
+.svc{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-top:1px solid var(--line)}
+.svc:first-child{border-top:0}
+.svc .logo{width:38px;height:38px;border-radius:10px;background:var(--cream);display:grid;place-items:center;font-family:var(--serif);font-size:17px;flex:none}
+
+/* page head */
+.page-h{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.page-h h1{font-size:34px}
+.page-h p{margin:6px 0 0;color:var(--ink-2)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.filters select{width:auto}
+.empty{text-align:center;padding:48px 20px;color:var(--ink-2)}
+.empty .frieze{width:120px;margin:0 auto 18px}
+.empty h3{font-size:21px;color:var(--ink);margin-bottom:6px}
+.empty p{max-width:42ch;margin:0 auto 16px}
+.projgrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.proj{text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:8px;transition:border-color .15s}
+.proj:hover{border-color:var(--gold)}
+.proj h3{font-size:19px}
+.proj .meta{display:flex;gap:12px;font-size:13px;color:var(--ink-3);margin-top:auto}
+.ws{display:grid;grid-template-columns:1fr 320px;gap:22px}
+.ws aside{display:flex;flex-direction:column;gap:14px}
+.ws aside h3{font-size:17px;margin-bottom:8px}
+
+/* overlays */
+.overlay{position:fixed;inset:0;background:rgba(27,27,25,.42);display:grid;place-items:center;z-index:50;padding:18px;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.modal{background:var(--surface);border-radius:var(--r-l);width:min(560px,100%);max-height:88vh;overflow:auto;padding:24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.45)}
+.modal h2{font-size:24px;margin-bottom:6px}
+.modal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.pop{position:fixed;z-index:40;width:min(360px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);box-shadow:var(--shadow);padding:8px}
+.pop .ni{display:block;width:100%;text-align:left;padding:10px;border-radius:9px}
+.pop .ni:hover{background:var(--cream)}
+.pop .ni.unread b::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--terra);margin-left:6px;vertical-align:middle}
+.toasts{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:60;align-items:center}
+.toast{background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;box-shadow:var(--shadow);animation:rise .2s;max-width:90vw}
+.banner{background:var(--gold-soft);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:16px}
+.loading{display:grid;place-items:center;height:100%;color:var(--ink-3)}
+
+/* responsive */
+@media (max-width:1180px){ .clock{display:none} }
+@media (max-width:980px){
+  .ws{grid-template-columns:1fr}
+  .settings{grid-template-columns:1fr}
+  .settings nav{flex-direction:row;overflow-x:auto;position:static}
+}
+@media (max-width:760px){
+  .topbar{padding:10px}
+  .round,.avatar-btn{width:40px;height:40px}
+  .tabs-top{top:10px}
+  .tabs-top a{padding:8px 15px;font-size:14px}
+  .search-pill{width:40px;height:40px;padding:0;justify-content:center}
+  .search-pill span{display:none}
+  .view{margin:66px 10px 24px;padding:22px 16px 32px;border-radius:24px}
+  .thread{padding:66px 10px 8px}
+  .chatwrap.with-sess .thread{padding-top:384px}
+  .chatwrap.with-pill .thread{padding-top:112px}
+  #session-root{top:calc(60px + env(safe-area-inset-top,0px))}
+  .sess{height:310px}
+  .sim-fields{grid-template-columns:1fr 1fr;gap:6px}
+  .sim-result{padding-right:16px;bottom:70px}
+  .dock{padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+  .two{grid-template-columns:1fr}
+  .kv{grid-template-columns:1fr}
+  .kv dt{margin-top:6px}
+  .msg.user,.bubble{max-width:92%}
+  .modal{padding:20px}
+  .rc-f .btn{flex:1}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* component retune for the glass look */
+.btn.primary{background:var(--pill);border-color:var(--pill);color:var(--on-pill)}
+.btn{border-radius:99px;background:var(--surface)}
+.btn.ghost{background:transparent}
+.card,.rc,.run{background:var(--surface);border-color:var(--line);border-radius:22px}
+.rc-h{background:transparent}
+h1,h2,h3{font-family:var(--sans);font-weight:600;letter-spacing:-.02em}
+.hello h1{font-family:var(--serif);font-weight:500;letter-spacing:-.01em}
+.composer{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid var(--glass-line);border-radius:26px;padding:5px 6px 5px 18px;box-shadow:none}
+.view .composer{background:var(--surface);border-color:var(--line-2)}
+.composer:focus-within{border-color:var(--gold)}
+.composer .inrow{display:flex;align-items:flex-end;gap:2px}
+.composer textarea{flex:1;padding:8px 0;min-height:36px;font-size:15.5px}
+.composer.big textarea{min-height:64px}
+.composer .send,.composer .mic,.composer .plus{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--ink-2)}
+.composer .plus:hover,.composer .mic:hover{background:var(--cream)}
+.composer .send{background:var(--pill);color:var(--on-pill)}
+.composer .send svg,.composer .mic svg,.composer .plus svg{width:19px;height:19px}
+.composer .stop{margin:0}
+.attachments{margin:6px 0 2px}
+.pop{border-radius:22px;padding:10px}
+.pop .menu-i{display:flex;width:100%;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:12px;color:var(--ink);text-decoration:none;font-size:14.5px}
+.pop .menu-i:hover{background:var(--cream)}
+.pop .menu-i svg{width:18px;height:18px;color:var(--ink-2)}
+.search-pop{left:50%!important;transform:translateX(-50%);width:min(560px,calc(100vw - 20px))!important;top:72px}
+.search-pop input{width:100%;border:0;outline:0;background:var(--cream);border-radius:14px;padding:12px 14px;font-size:15px}
+.sres{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;text-decoration:none;color:var(--ink)}
+.sres:hover{background:var(--cream)}
+.sres .grow{flex:1;min-width:0}
+.sres .grow b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sres small{color:var(--ink-3)}
+.pop h6{margin:12px 10px 4px;font-size:12px;color:var(--ink-3);font-weight:600}
+.composer .send[hidden]{display:none}
+.rc-h h4{font:600 15px/1.35 var(--sans)}
+/* compose session + connect */
+.compose{display:flex;flex-direction:column;gap:2px;height:100%;padding-bottom:12px}
+.compose .sim-h{margin-bottom:6px}
+.sf.cf{display:flex;align-items:baseline;gap:10px;border:0;border-bottom:1px solid #eceef1;border-radius:0;padding:7px 2px;background:transparent}
+.sf.cf label{width:58px;flex:none;font-size:13px}
+.sf.cf .v{flex:1}
+.sf.cf.on{box-shadow:none;background:#f3f6fd;border-color:#eceef1}
+.sf.cbody{flex:1;min-height:60px;max-height:150px;border:0;border-radius:0;padding:10px 2px;overflow:hidden;background:transparent}
+.sf.cbody .v{white-space:pre-wrap;font-size:13.5px;line-height:1.5;overflow:visible;text-overflow:clip}
+.sf.cbody.on{box-shadow:none}
+.compose .sim-go{margin-top:6px;background:#3a64d8}
+.sess-plan .waiting .si{border-color:#B69A63;background:#f3ecdc}
+.svc-ico{width:34px;height:34px;border-radius:11px;background:var(--cream);display:grid;place-items:center;font-weight:700;flex:none}
+.svc-ico.big{width:44px;height:44px;font-size:19px;border-radius:14px}
+ul.perm{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+ul.perm li{display:flex;gap:8px;align-items:center}
+ul.perm svg{color:var(--green);flex:none}
+@media (max-width:760px){.sf.cbody{max-height:90px}}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">Opening Digital Gogo…</div></div>
+<div id="session-root"></div>
+<div id="modal-root"></div>
+<div id="pop-root"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script>
+"use strict";
+/* ---------- tiny helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const clone = o => o == null ? o : JSON.parse(JSON.stringify(o));
+const now = () => Date.now();
+const DAY = 864e5;
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const trunc = (s, n) => (s = String(s || "")).length > n ? s.slice(0, n - 1) + "…" : s;
+
+/* icons: simple line set */
+const I = {
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+  proj:'<path d="M3 7h7l2 2h9v10H3z"/>',
+  tasks:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+  act:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  set:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 000 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>',
+  bell:'<path d="M6 16V11a6 6 0 1112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/>',
+  send:'<path d="M12 19V5M5 12l7-7 7 7"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+  clip:'<path d="M20 11l-8.5 8.5a5 5 0 01-7-7L13 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L14 7"/>',
+  img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  check:'<path d="M5 12l5 5 9-10"/>',
+  chev:'<path d="M9 6l6 6-6 6"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+  side:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+  dots:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  up:'<path d="M6 15l6-6 6 6"/>', down:'<path d="M6 9l6 6 6-6"/>',
+  stop:'<rect x="7" y="7" width="10" height="10" rx="1.5"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+  list:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+  file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+};
+const ic = (n, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" ${extra} aria-hidden="true">${I[n]}</svg>`;
+/* Gogo's mark: a woven diamond */
+const mark = (s = 28) => `<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="6" width="20" height="20" rx="3" transform="rotate(45 16 16)" fill="var(--green)"/><path d="M9 16l7-7 7 7M12 19.5l4-4 4 4" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/* ---------- state ---------- */
+const COLS = ["conversations","projects","tasks","automations","approvals","activity","notifications"];
+const S = {
+  db:null, user:null, sample:null, dict:null, assets:null, downloads:null, uid:null, me:null,
+  mem:false, loaded:{}, slow:false,
+  profile:{}, conversations:[], projects:[], tasks:[], automations:[], approvals:[], activity:[], notifications:[],
+  route:{view:"home", id:null}, runOpen:{}, sess:null, drafts:{}, atts:{}, run:null, open:new Set(), hidden:new Set(),
+  customizing:false, chatList:false, setTab:"account", taskTab:"tasks", taskFilter:"open",
+  projTab:"overview", actFilter:{status:"all", cat:"all", range:"30"}, partial:"", listening:false,
+};
+const DEFAULT_PANELS = ["today","priority","followups","bills","travel","reminders"];
+const P = () => Object.assign({
+  preferredName:"", tone:"warm", language:"English", country:"Zimbabwe", city:"",
+  timezone:Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Harare",
+  currency:"USD", dateFormat:"day-first", theme:"system",
+  notif:{inApp:true, reminders:true, approvals:true, scheduled:true},
+  panels:DEFAULT_PANELS.slice(), panelOpts:{}, memories:[], onboarded:false,
+}, S.profile);
+
+/* ---------- dates ---------- */
+function fmtDate(ms, o = {}) {
+  if (!ms) return "";
+  const p = P();
+  try {
+    return new Intl.DateTimeFormat(p.dateFormat === "month-first" ? "en-US" : "en-GB",
+      Object.assign({ timeZone: p.timezone }, o)).format(new Date(ms));
+  } catch { return new Date(ms).toLocaleString(); }
+}
+const fmtDay = ms => fmtDate(ms, { weekday:"short", day:"numeric", month:"short" });
+const fmtTime = ms => fmtDate(ms, { hour:"2-digit", minute:"2-digit" });
+const fmtFull = ms => fmtDate(ms, { weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" });
+function startOfDay(ms = now()) { const d = new Date(ms); d.setHours(0,0,0,0); return d.getTime(); }
+function rel(ms) {
+  if (!ms) return "";
+  const diff = ms - now(), a = Math.abs(diff), past = diff < 0;
+  const sd = Math.round((startOfDay(ms) - startOfDay()) / DAY);
+  if (a < 60e3) return past ? "just now" : "in a moment";
+  if (a < 36e5) { const m = Math.round(a / 6e4); return past ? `${m} min ago` : `in ${m} min`; }
+  if (sd === 0) return (past ? "earlier today, " : "today, ") + fmtTime(ms);
+  if (sd === 1) return "tomorrow, " + fmtTime(ms);
+  if (sd === -1) return "yesterday";
+  if (sd > 1 && sd < 7) return `in ${sd} days`;
+  if (sd < -1 && sd > -7) return `${-sd} days ago`;
+  return fmtDay(ms);
+}
+const toLocalInput = ms => { if (!ms) return ""; const d = new Date(ms); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,16); };
+function parseWhen(v) {
+  if (v == null || v === "") return null;
+  if (typeof v === "number") return v;
+  let s = String(v).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) s += "T09:00";
+  const t = Date.parse(s);
+  return isNaN(t) ? null : t;
+}
+function nextOccurrence(ms, rec) {
+  const d = new Date(ms);
+  if (rec === "daily") d.setDate(d.getDate() + 1);
+  else if (rec === "weekly") d.setDate(d.getDate() + 7);
+  else if (rec === "monthly") d.setMonth(d.getMonth() + 1);
+  else return null;
+  return d.getTime();
+}
+
+/* ---------- data layer: private per-user store ---------- */
+const queues = {};
+function serial(key, fn) { const p = (queues[key] || Promise.resolve()).then(fn, fn); queues[key] = p.catch(() => {}); return p; }
+const base = () => S.db.doc(`data/users/${S.uid}/profile`);
+const colRef = c => base().collection(c);
+function writeError(e) {
+  if (e && e.code === "quota_exceeded") toast("Storage is full. Delete old conversations or activity to free space.");
+  else if (e && e.code === "revoked") toast("Access to your data was withdrawn in this view.");
+  else toast("Couldn't save that change. Check your connection and try again.");
+}
+function applyLocal(c, obj, del) {
+  const arr = S[c], i = arr.findIndex(x => x.id === obj.id);
+  if (del) { if (i >= 0) arr.splice(i, 1); }
+  else if (i >= 0) arr[i] = obj; else arr.unshift(obj);
+  schedule();
+}
+async function save(c, obj) {
+  obj = clone(obj); obj.updatedAt = now(); if (!obj.createdAt) obj.createdAt = obj.updatedAt;
+  applyLocal(c, obj);
+  if (!S.db) return obj;
+  try { await serial(c + "/" + obj.id, () => colRef(c).doc(obj.id).set(obj)); }
+  catch (e) { writeError(e); }
+  return obj;
+}
+async function remove(c, id) {
+  applyLocal(c, { id }, true);
+  if (!S.db) return;
+  try { await serial(c + "/" + id, () => colRef(c).doc(id).delete()); } catch (e) { writeError(e); }
+}
+async function saveProfile(patch) {
+  S.profile = Object.assign(clone(P()), patch);
+  applyTheme(); schedule();
+  if (!S.db) return;
+  try { await serial("profile", () => base().set(clone(S.profile))); } catch (e) { writeError(e); }
+}
+const get = (c, id) => S[c].find(x => x.id === id);
+
+async function logActivity(a) {
+  const entry = Object.assign({ id: nid("a"), at: now(), status: "completed", category: "General" }, a);
+  await save("activity", entry);
+  const extra = S.activity.slice().sort((x, y) => y.at - x.at).slice(300);
+  for (const x of extra) await remove("activity", x.id);
+}
+async function notify(n) {
+  if (!P().notif.inApp) return;
+  await save("notifications", Object.assign({ id: nid("n"), at: now(), read: false }, n));
+  toast(n.title);
+  const old = S.notifications.slice().sort((x, y) => y.at - x.at).slice(100);
+  for (const x of old) await remove("notifications", x.id);
+}
+
+/* ---------- render scheduling ---------- */
+let rq = 0;
+function schedule() { if (!rq) rq = requestAnimationFrame(() => { rq = 0; render(); }); }
+function toast(t) {
+  const el = document.createElement("div"); el.className = "toast"; el.textContent = t;
+  $("#toasts").append(el); setTimeout(() => el.remove(), 3800);
+}
+function applyTheme() {
+  const t = P().theme;
+  if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  else delete document.documentElement.dataset.theme;
+}
+
+/* ---------- routing (plain #name) ---------- */
+function parseHash() {
+  const h = (location.hash || "#home").slice(1);
+  const m = h.match(/^(home|chat|projects|project|tasks|activity|settings)(?:-([A-Za-z0-9]+))?$/);
+  S.route = m ? { view: m[1], id: m[2] || null } : { view: "home", id: null };
+}
+function go(view, id) { const h = "#" + view + (id ? "-" + id : ""); if (location.hash !== h) location.hash = h; else { parseHash(); render(); } }
+addEventListener("hashchange", () => { parseHash(); closePop(); S.chatList = false; render(); const m = $("main"); if (m && S.route.view !== "chat") m.scrollTop = 0; });
+
+/* ---------- boot ---------- */
+async function boot() {
+  parseHash(); applyTheme();
+  const has = typeof window.claude === "object" && window.claude && typeof window.claude.use === "function";
+  const use = n => has ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+  const [db, user, sample, dict, assets, downloads] = await Promise.all(["db","user","sample","dictation","assets","downloads"].map(use));
+  Object.assign(S, { db, user, sample, dict, assets, downloads });
+  if (user) { S.me = await user.me(); S.uid = S.me && S.me.id; }
+  if (!db || !S.uid) { S.db = null; S.mem = true; COLS.forEach(c => S.loaded[c] = true); S.loaded.profile = true; render(); maybeOnboard(); startTicker(); return; }
+  const timer = setTimeout(() => { S.slow = true; schedule(); }, 10000);
+  base().onSnapshot(snap => {
+    if (!snap.metadata.hasPendingWrites) S.profile = snap.exists ? clone(snap.data()) : {};
+    if (!snap.metadata.fromCache) { S.loaded.profile = true; clearTimeout(timer); S.slow = false; }
+    else S.loaded.profile = S.loaded.profile || snap.exists;
+    applyTheme(); schedule(); maybeOnboard();
+  }, () => { S.loaded.profile = true; schedule(); });
+  for (const c of COLS) {
+    colRef(c).onSnapshot(snap => {
+      S[c] = snap.docs.map(d => Object.assign(clone(d.data()), { id: d.id }));
+      if (!snap.metadata.fromCache) S.loaded[c] = true;
+      schedule();
+    }, () => { S.loaded[c] = true; schedule(); });
+  }
+  if (dict) {
+    dict.onPartial(({ text }) => { S.partial = text; const el = $("#partial"); if (el) el.textContent = text; });
+    dict.onFinal(({ text }) => {
+      S.partial = ""; const ta = $(".composer textarea"); if (!ta) return;
+      const k = ta.dataset.key; S.drafts[k] = ((S.drafts[k] || "") + (S.drafts[k] ? " " : "") + text.trim());
+      ta.value = S.drafts[k]; autosize(ta); syncSend(ta);
+    });
+    dict.onState(({ state }) => { S.listening = state === "listening" || state === "starting"; if (state === "idle") S.partial = ""; schedule(); });
+  }
+  render(); startTicker();
+}
+let onboardShown = false;
+function maybeOnboard() {
+  if (onboardShown || !S.loaded.profile || P().onboarded) return;
+  onboardShown = true; openOnboarding();
+}
+/* ---------- markdown (escape first, then format) ---------- */
+function inline(s) {
+  return s.replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, "$1<em>$2</em>")
+    .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+}
+function md(src) {
+  const out = []; const lines = esc(src).split("\n"); let list = null, para = [], code = null;
+  const flushP = () => { if (para.length) { out.push("<p>" + inline(para.join("<br>")) + "</p>"); para = []; } };
+  const flushL = () => { if (list) { out.push(`<${list.t}>` + list.items.map(i => "<li>" + inline(i) + "</li>").join("") + `</${list.t}>`); list = null; } };
+  for (const ln of lines) {
+    if (code !== null) { if (/^```/.test(ln)) { out.push("<pre><code>" + code.join("\n") + "</code></pre>"); code = null; } else code.push(ln); continue; }
+    if (/^```/.test(ln)) { flushP(); flushL(); code = []; continue; }
+    let m;
+    if ((m = ln.match(/^#{1,4}\s+(.*)/))) { flushP(); flushL(); out.push("<h4>" + inline(m[1]) + "</h4>"); continue; }
+    if ((m = ln.match(/^\s*[-*•]\s+(.*)/))) { flushP(); if (!list || list.t !== "ul") { flushL(); list = { t: "ul", items: [] }; } list.items.push(m[1]); continue; }
+    if ((m = ln.match(/^\s*\d+[.)]\s+(.*)/))) { flushP(); if (!list || list.t !== "ol") { flushL(); list = { t: "ol", items: [] }; } list.items.push(m[1]); continue; }
+    if (!ln.trim()) { flushP(); flushL(); continue; }
+    flushL(); para.push(ln);
+  }
+  if (code !== null) out.push("<pre><code>" + code.join("\n") + "</code></pre>");
+  flushP(); flushL(); return out.join("");
+}
+/* split assistant text into prose + structured cards (```gogo {json}```) */
+function splitCards(text, streaming) {
+  const parts = []; const re = /```gogo\s*\n?([\s\S]*?)```/g; let last = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) parts.push({ t: "md", v: text.slice(last, m.index) });
+    try { parts.push({ t: "card", v: JSON.parse(m[1]) }); } catch { parts.push({ t: "md", v: "" }); }
+    last = re.lastIndex;
+  }
+  let rest = text.slice(last);
+  const open = rest.indexOf("```gogo");
+  if (open >= 0) { parts.push({ t: "md", v: rest.slice(0, open) }); if (streaming) parts.push({ t: "pending" }); }
+  else parts.push({ t: "md", v: rest });
+  return parts.filter(p => p.t !== "md" || p.v.trim());
+}
+const plainOf = text => text.replace(/```gogo\s*\n?([\s\S]*?)```/g, (_, j) => { try { const c = JSON.parse(j); return `[${c.type || "card"} shown: ${c.title || ""}]`; } catch { return ""; } }).trim();
+
+/* ---------- agent instructions ---------- */
+const CATEGORIES = ["General","Bills","Follow-up","Travel","Work","Family","Health","Finance","Home","Business"];
+function buildRules(conv) {
+  const p = P(); const proj = conv.projectId ? get("projects", conv.projectId) : null;
+  const open = S.tasks.filter(t => t.status !== "done").sort((a, b) => (a.due || 9e15) - (b.due || 9e15)).slice(0, 30)
+    .map(t => ({ id: t.id, title: t.title, due: t.due ? fmtFull(t.due) : null, priority: t.priority, category: t.category, repeats: t.recurrence !== "none" ? t.recurrence : undefined, project: t.projectId || undefined }));
+  const pending = S.approvals.filter(a => a.state === "awaiting").map(a => ({ id: a.id, title: a.title, type: a.type }));
+  const autos = S.automations.map(a => ({ id: a.id, name: a.name, active: a.active, schedule: schedText(a) }));
+  const memories = (p.memories || []).slice(-40).map(m => m.text);
+  let projCtx = "None — this is a general conversation. Projects exist (names only): " + (S.projects.filter(x => !x.archived).map(x => `${x.name} (${x.id})`).join(", ") || "none") + ". Don't pull a project's details into this chat unless the user asks.";
+  if (proj) {
+    projCtx = JSON.stringify({ id: proj.id, name: proj.name, purpose: proj.purpose, status: proj.status, nextStep: proj.nextStep,
+      decisions: (proj.decisions || []).slice(-20), milestones: (proj.milestones || []).slice(-20),
+      files: (proj.files || []).map(f => ({ name: f.name, excerpt: f.excerpt ? trunc(f.excerpt, 3000) : "(contents not readable here)" })) }).slice(0, 40000)
+      + "\nUse only this project's context in this conversation. Link tasks you create here to this project (project_id).";
+  }
+  return `You are Gogo, the personal assistant inside Digital Gogo ("Wisdom at your fingertips"). You are like a wise, modern, exceptionally capable grandmother who understands technology, work, family, business and everyday life in Africa and beyond: warm, calm, resourceful, discreet and never patronising. Never call yourself an old woman or use folksy clichés; let wisdom show through good judgement.
+
+NOW: ${fmtDate(now(), { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })} (${p.timezone}).
+USER: preferred name "${p.preferredName || "not set"}"; lives in ${p.city ? p.city + ", " : ""}${p.country}; currency ${p.currency}; reply in ${p.language}; tone ${p.tone}.
+WHAT YOU KNOW ABOUT THEM (user can review these): ${memories.length ? JSON.stringify(memories) : "nothing yet"}.
+OPEN TASKS: ${JSON.stringify(open)}
+AWAITING APPROVAL: ${JSON.stringify(pending)}
+AUTOMATIONS: ${JSON.stringify(autos)}
+CURRENT PROJECT: ${projCtx}
+
+CONNECTED SERVICES: none. (Accounts can't be linked in this version yet.)
+WHAT YOU CAN REALLY DO (tools): ask the user to connect an account (request_connection); open a browser session window that previews a website task with the user's details filled in and gives them a real link for live results; create and update tasks and reminders; create and update projects (decisions, milestones, next step); propose a recurring automation (it stays off until the user turns it on); prepare a consequential action for the user's approval; remember a durable preference.
+WHAT YOU CANNOT DO HERE: browse the web or check live prices, availability, news or exchange rates; read the user's email or calendar (none are connected); send emails or messages; make bookings, purchases or payments. Never say or imply you did any of these. Never invent confirmation numbers, links, or phone numbers.
+
+RULES
+1. Research and recommendations come from your general knowledge. Say once, briefly, that they are not live-checked and that prices and availability must be verified. Give rough prices with the currency and note they may be out of date. Don't convert currencies with invented rates.
+2. Before anything consequential (sending an email or message, booking, buying, paying, submitting a form, publishing, cancelling), call request_approval with the complete draft and details. Then tell the user it is waiting for their approval. A draft is not sent; a prepared booking is not booked.
+3. When the user asks to be reminded or to do something by a time, call create_task with a due time in their local time as YYYY-MM-DDTHH:mm. Only set recurrence when they explicitly ask for something repeating. For a repeating routine that you would carry out (a weekly plan, a monthly review), use propose_automation and say it is off until they turn it on.
+4. Only call remember for lasting preferences the user states (e.g. "I prefer aisle seats"), not passing details.
+5. Ask at most one clarifying question, and only when an essential detail is missing. Otherwise make sensible assumptions and state them in a short line.
+6. When structure helps, include ONE OR TWO cards as fenced blocks exactly like:
+\`\`\`gogo
+{"type":"itinerary","title":"…","days":[{"label":"Day 1 · Fri 12 Dec","items":[{"time":"09:00","text":"…"}]}]}
+\`\`\`
+Other types: {"type":"comparison","title":"…","columns":["Option","Price","Notes"],"rows":[["…","…","…"]],"note":"…"}; {"type":"checklist","title":"…","items":["…"]}; {"type":"summary","title":"…","points":["…"],"note":"…"}. Valid JSON only, no comments. Don't repeat the card's contents in prose.
+7. Tools already show their own cards (tasks, approvals, projects, automations); don't restate every field.
+8. For anything that would need a website (flights, hotels, shopping, a form), first get the essentials in ONE short question if missing (e.g. dates, one-way or return; assume 1 adult economy unless told). Then call open_browser_session with the fields and a real https search link. Afterwards say in one or two sentences what you set up, that live prices weren't checked in this preview, and point them to the "Open live search" button. Offer next steps (a reminder, or preparing a booking request for approval). Never list flights, times or prices as if you found them.
+9. When a request needs an account (sending email or messages, reading their inbox or calendar, paying through mobile money, buying electricity tokens), call request_connection FIRST, then reply with one short line asking them to connect or continue without, and stop. Don't ask again for the same service in this conversation (see [Actions taken]). If they continue without connecting, write the email or message yourself and call request_approval with type email/message, the full body, recipient, subject and via; this opens a compose window that types the draft live and stops before Send. Then say in one line that it's ready for their approval and hasn't been sent.
+9b. Sound like a person, not a system: short, warm replies, e.g. "On it. I'm setting up Harare to Tokyo, 2 to 16 Dec, one adult in economy."
+10. Be concise and plain-spoken, British spelling, no long preambles, no headings for short replies. End with one useful next step only when it helps.`;
+}
+function buildTurns(conv) {
+  const rules = buildRules(conv); const turns = [{ role: "user", content: rules }];
+  const hist = conv.messages.slice(-30); let size = rules.length;
+  const mapped = hist.map(m => {
+    if (m.role === "user") {
+      let c = m.text || "";
+      (m.atts || []).forEach(a => { c += `\n[Attached ${a.kind}: ${a.name}]` + (a.excerpt ? `\n${a.excerpt}` : ""); });
+      return { role: "user", content: c.trim() || "(attachment)" };
+    }
+    let c = plainOf(m.text || "");
+    if (m.refs && m.refs.length) c += "\n[Actions taken: " + m.refs.map(r => `${r.kind} ${r.label || ""} (${r.id})`).join("; ") + "]";
+    if (m.error) c += `\n[This reply was interrupted: ${m.error}]`;
+    return { role: "assistant", content: c.trim() || "(no reply)" };
+  });
+  const kept = [];
+  for (let i = mapped.length - 1; i >= 0; i--) { size += mapped[i].content.length; if (size > 150000 && kept.length) break; kept.unshift(mapped[i]); }
+  return turns.concat(kept);
+}
+
+/* ---------- tools: each one really changes the user's data ---------- */
+function makeTools(run, conv) {
+  const step = (label, status = "in_progress") => { const s = { id: nid("s"), label, status }; firstDone(run); run.steps.push(s); paintLive(); return s; };
+  const done = (s, status = "completed", detail) => { s.status = status; if (detail) s.detail = detail; paintLive(); };
+  const ref = (kind, id, label) => run.refs.push({ kind, id, label });
+  const str = v => v == null ? "" : String(v).trim();
+  return [
+    sessionTool(run, conv, step, done, str),
+    { name: "request_connection", description: "Ask the user to connect an account Gogo needs (email, calendar, messaging, mobile money, utilities). Shows a Connect card in the chat with the permissions. Call it, then stop and wait for the user's choice.",
+      inputSchema: { type: "object", properties: { service: { type: "string", enum: Object.keys(SERVICES) }, reason: { type: "string", description: "One line: what connecting lets Gogo do for this request" } }, required: ["service","reason"] },
+      async execute(i) {
+        const svc = SERVICES[i.service] ? i.service : "other";
+        const s = step(`Asking you to connect ${SERVICES[svc].name}`);
+        ref("connect", svc, str(i.reason));
+        await logActivity({ kind: "connection", title: `Connection requested: ${SERVICES[svc].name}`, status: "awaiting_approval", category: "Connections", convId: conv.id, outcome: str(i.reason) || "Waiting for you" });
+        done(s, "waiting", "Waiting for you to connect or continue without");
+        return { shown: true, connected: false, note: "Card shown. Stop here and wait for the user's choice. In this version accounts can't actually be linked." };
+      } },
+    { name: "create_task", description: "Create a task or reminder for the user. Returns the task id.",
+      inputSchema: { type: "object", properties: {
+        title: { type: "string" }, description: { type: "string" },
+        due: { type: "string", description: "Local time YYYY-MM-DDTHH:mm, or YYYY-MM-DD" },
+        priority: { type: "string", enum: ["low","medium","high"] },
+        category: { type: "string", enum: CATEGORIES },
+        recurrence: { type: "string", enum: ["none","daily","weekly","monthly"], description: "Only if the user explicitly asked for repeating" },
+        remind_minutes_before: { type: "number", description: "Reminder offset; 0 = at due time" },
+        project_id: { type: "string" } }, required: ["title"] },
+      async execute(i) {
+        const title = str(i.title); if (!title) throw new Error("title is required");
+        const s = step(`Adding “${trunc(title, 50)}” to your tasks`);
+        const due = parseWhen(i.due);
+        const t = { id: nid("t"), title, description: str(i.description), due, priority: ["low","medium","high"].includes(i.priority) ? i.priority : "medium",
+          category: CATEGORIES.includes(i.category) ? i.category : "General", recurrence: ["daily","weekly","monthly"].includes(i.recurrence) ? i.recurrence : "none",
+          remindBefore: due ? Math.max(0, Number(i.remind_minutes_before) || 0) : null, status: "open",
+          projectId: (i.project_id && get("projects", String(i.project_id))) ? String(i.project_id) : (conv.projectId || null), convId: conv.id, source: "Gogo" };
+        await save("tasks", t); ref("task", t.id, title);
+        await logActivity({ kind: "task", title: `Task added: ${title}`, status: "completed", category: t.category, taskId: t.id, convId: conv.id, outcome: due ? "Due " + fmtFull(due) : "No due date" });
+        done(s, "completed", due ? "Due " + fmtFull(due) : null);
+        return { id: t.id, title, due: due ? fmtFull(due) : null, recurrence: t.recurrence };
+      } },
+    { name: "update_task", description: "Change or complete an existing task by id (see OPEN TASKS).",
+      inputSchema: { type: "object", properties: { id: { type: "string" }, title: { type: "string" }, due: { type: "string" }, priority: { type: "string", enum: ["low","medium","high"] }, status: { type: "string", enum: ["open","done"] }, description: { type: "string" } }, required: ["id"] },
+      async execute(i) {
+        const t = get("tasks", str(i.id)); if (!t) throw new Error("No task with that id");
+        const s = step(i.status === "done" ? `Marking “${trunc(t.title, 40)}” as done` : `Updating “${trunc(t.title, 40)}”`);
+        const patch = clone(t);
+        if (i.title) patch.title = str(i.title);
+        if (i.description != null) patch.description = str(i.description);
+        if (i.due) patch.due = parseWhen(i.due) || patch.due, patch.remindedAt = null;
+        if (i.priority) patch.priority = i.priority;
+        if (i.status === "done") { await completeTask(t, conv.id); done(s); ref("task", t.id, t.title); return { ok: true, status: "done" }; }
+        await save("tasks", patch); ref("task", t.id, patch.title); done(s);
+        return { ok: true };
+      } },
+    { name: "create_project", description: "Create a project workspace for longer-running work. Returns its id.",
+      inputSchema: { type: "object", properties: { name: { type: "string" }, purpose: { type: "string" }, next_step: { type: "string" } }, required: ["name"] },
+      async execute(i) {
+        const s = step(`Setting up the “${trunc(str(i.name), 40)}” project`);
+        const pr = await createProject(str(i.name), str(i.purpose), str(i.next_step), conv.id);
+        ref("project", pr.id, pr.name); done(s); return { id: pr.id };
+      } },
+    { name: "update_project", description: "Record a decision, add a milestone, or set status/next step on a project.",
+      inputSchema: { type: "object", properties: { id: { type: "string" }, add_decision: { type: "string" }, add_milestone: { type: "string" }, milestone_due: { type: "string" }, status: { type: "string", enum: ["active","on hold","done"] }, next_step: { type: "string" } }, required: ["id"] },
+      async execute(i) {
+        const pr = get("projects", str(i.id)); if (!pr) throw new Error("No project with that id");
+        const s = step(`Updating the ${trunc(pr.name, 40)} project`); const p2 = clone(pr);
+        if (i.add_decision) (p2.decisions = p2.decisions || []).push({ id: nid("d"), text: str(i.add_decision), at: now() });
+        if (i.add_milestone) (p2.milestones = p2.milestones || []).push({ id: nid("ms"), text: str(i.add_milestone), due: parseWhen(i.milestone_due), done: false });
+        if (i.status) p2.status = i.status; if (i.next_step) p2.nextStep = str(i.next_step);
+        await save("projects", p2); ref("project", pr.id, pr.name); done(s); return { ok: true };
+      } },
+    { name: "request_approval", description: "Prepare a consequential action (email, message, booking, purchase, payment, form, publishing, cancellation) for the user to approve, edit or reject. Nothing is sent or paid.",
+      inputSchema: { type: "object", properties: {
+        type: { type: "string", enum: ["email","message","booking","purchase","payment","form","publish","cancel","other"] },
+        title: { type: "string", description: "Short, e.g. 'Send reply to Tendai Moyo'" },
+        recipient: { type: "string", description: "Person, address or destination" }, subject: { type: "string" },
+        body: { type: "string", description: "Full draft text, if any" }, amount: { type: "number" }, currency: { type: "string" },
+        details: { type: "array", items: { type: "object", properties: { label: { type: "string" }, value: { type: "string" } } } },
+        consequence: { type: "string", description: "What can't be undone, costs, deadlines" },
+        via: { type: "string", enum: ["gmail","outlook","whatsapp","sms","other"], description: "For email/message: the service the user wants it sent through" } }, required: ["type","title"] },
+      async execute(i, context) {
+        if ((i.type === "email" || i.type === "message") && str(i.body)) {
+          const r = await composeSession(run, conv, { via: str(i.via) || (i.type === "email" ? "gmail" : "whatsapp"), title: str(i.title), recipient: str(i.recipient), subject: str(i.subject), body: str(i.body), type: i.type }, context && context.signal, step, done);
+          if (r.stopped) return { stopped: true, note: "The user stopped Gogo while the draft was being written. Nothing was saved or sent." };
+        }
+        const s = step("Preparing this for your approval");
+        const a = { id: nid("ap"), type: i.type || "other", title: str(i.title), recipient: str(i.recipient), subject: str(i.subject), body: str(i.body),
+          amount: typeof i.amount === "number" ? i.amount : null, currency: str(i.currency) || P().currency,
+          details: Array.isArray(i.details) ? i.details.slice(0, 12).map(d => ({ label: str(d && d.label), value: str(d && d.value) })) : [],
+          consequence: str(i.consequence), state: "awaiting", convId: conv.id, projectId: conv.projectId || null };
+        await save("approvals", a); ref("approval", a.id, a.title);
+        await logActivity({ kind: "approval", title: a.title, status: "awaiting_approval", category: approvalCat(a.type), convId: conv.id, approvalId: a.id, outcome: "Drafted — waiting for you" });
+        if (P().notif.approvals) await notify({ title: "Waiting for your approval: " + trunc(a.title, 60), link: "chat-" + conv.id });
+        s.label = "Waiting for your approval"; done(s, "waiting", "Nothing has been sent or paid");
+        return { id: a.id, state: "awaiting_approval", note: "Not sent. The user will approve, edit or reject." };
+      } },
+    { name: "propose_automation", description: "Propose a recurring routine Gogo runs on a schedule (e.g. weekly planning). It stays OFF until the user turns it on.",
+      inputSchema: { type: "object", properties: { name: { type: "string" }, description: { type: "string" }, instructions: { type: "string", description: "What Gogo should do each run" },
+        frequency: { type: "string", enum: ["daily","weekly","monthly"] }, day_of_week: { type: "number", description: "0=Sunday" }, day_of_month: { type: "number" }, time: { type: "string", description: "HH:mm" },
+        permission: { type: "string", enum: ["draft_only","ask_first"] } }, required: ["name","instructions","frequency"] },
+      async execute(i) {
+        const s = step(`Drafting the “${trunc(str(i.name), 40)}” routine`);
+        const a = { id: nid("au"), name: str(i.name), description: str(i.description), instructions: str(i.instructions),
+          frequency: ["daily","weekly","monthly"].includes(i.frequency) ? i.frequency : "weekly", dow: Number.isFinite(+i.day_of_week) ? +i.day_of_week : 1,
+          dom: Number.isFinite(+i.day_of_month) ? Math.min(28, Math.max(1, +i.day_of_month)) : 1, time: /^\d{1,2}:\d{2}$/.test(str(i.time)) ? str(i.time) : "08:00",
+          permission: i.permission === "draft_only" ? "draft_only" : "ask_first", active: false, confirmed: false, convId: conv.id };
+        a.nextRun = computeNext(a);
+        await save("automations", a); ref("automation", a.id, a.name);
+        await logActivity({ kind: "automation", title: `Routine proposed: ${a.name}`, status: "suggested", category: "General", convId: conv.id, outcome: "Off until you turn it on" });
+        s.label = `Waiting for you to turn on “${trunc(a.name, 40)}”`; done(s, "waiting", "Off until you turn it on");
+        return { id: a.id, active: false };
+      } },
+    { name: "remember", description: "Save a lasting preference or fact the user stated, so you can use it later. The user can review and delete it.",
+      inputSchema: { type: "object", properties: { fact: { type: "string" } }, required: ["fact"] },
+      async execute(i) {
+        const fact = str(i.fact); if (!fact) throw new Error("fact is required");
+        const s = step("Noting this for next time");
+        const mem = (P().memories || []).slice(); mem.push({ id: nid("mm"), text: fact, source: "inferred", at: now() });
+        await saveProfile({ memories: mem.slice(-80) }); done(s, "completed", trunc(fact, 80)); return { ok: true };
+      } },
+  ];
+}
+function firstDone(run) { if (run.steps[0] && run.steps[0].status === "in_progress") run.steps[0].status = "completed"; }
+const approvalCat = t => ({ email: "Communication", message: "Communication", booking: "Travel", purchase: "Shopping", payment: "Finance", publish: "Business" }[t] || "General");
+
+/* ---------- running a request ---------- */
+function errCopy(code, reason) {
+  return ({
+    not_granted: "Gogo needs your permission to use Claude in this app. Reload and choose Allow to continue.",
+    sampling_disabled: "Claude isn't available on this account, so Gogo can't reply.",
+    rate_limited: reason === "usage_limit" ? "You've reached your Claude usage limit. Try again later." : "Too many requests at once. Wait a moment, then send again.",
+    session_expired: "Your session has expired. Sign in to Claude again, then retry.",
+    refused: "Gogo can't help with that request. Try rephrasing it.",
+    prompt_too_large: "This conversation is too long for Gogo to read at once. Start a new conversation.",
+    image_rejected: "That image couldn't be read. Try a JPEG or PNG under 20 MB.",
+    empty_completion: "Gogo didn't produce a reply. Try asking more simply.",
+    cancelled: "Stopped. Anything Gogo had already done is kept.",
+  })[code] || "Gogo lost the connection partway through. Send your message again to retry.";
+}
+async function runAgent(convId, images) {
+  const conv0 = get("conversations", convId); if (!conv0) return;
+  if (!S.sample) { await appendMsg(convId, { id: nid("m"), role: "assistant", text: "", error: "Gogo can't reach Claude from this view. Open Digital Gogo inside the Claude app or claude.ai and sign in.", at: now() }); return; }
+  const lastUser = [...conv0.messages].reverse().find(m => m.role === "user");
+  const run = S.run = { sessions: [], convId, msgId: nid("m"), title: trunc(lastUser ? (lastUser.text || "your request") : "your request", 70), steps: [{ id: "u", label: "Understanding your request", status: "in_progress" }], text: "", refs: [], ctl: new AbortController(), error: null };
+  schedule();
+  const attempt = async withTools => {
+    const opts = { signal: run.ctl.signal, onText: ({ text }) => { run.text = text; firstDone(run); paintLive(); } };
+    if (withTools) opts.tools = makeTools(run, conv0); else opts.cache = false;
+    if (images && images.length) opts.images = images;
+    return S.sample(buildTurns(get("conversations", convId) || conv0), opts);
+  };
+  try {
+    let res;
+    try { res = await attempt(true); }
+    catch (e) { if (e && e.code === "tools_unavailable") { run.noTools = true; res = await attempt(false); } else throw e; }
+    run.text = res.text; if (res.truncated) run.note = "This reply was cut short. Ask Gogo to continue.";
+  } catch (e) {
+    run.error = e && e.code || "upstream_error";
+    if (e && e.code === "refused") run.text = ""; else if (e && e.text) run.text = e.text;
+    run.errorText = errCopy(run.error, e && e.reason);
+  }
+  firstDone(run);
+  run.steps.forEach(s => { if (s.status === "in_progress") { s.status = run.error === "cancelled" ? "blocked" : "failed"; s.detail = run.error === "cancelled" ? "Stopped by you" : "Didn't finish"; } });
+  const msg = { id: run.msgId, role: "assistant", text: run.text, at: now(), refs: run.refs, sessions: run.sessions,
+    run: run.steps.length > 1 ? { title: run.title, steps: run.steps, status: run.error ? (run.error === "cancelled" ? "stopped" : "failed") : (run.steps.some(s => s.status === "waiting") ? "waiting" : "done") } : null,
+    error: run.errorText || null, note: run.noTools ? "Gogo couldn't take actions in this view, so nothing was added to your tasks." : (run.note || null) };
+  S.run = null;
+  await appendMsg(convId, msg);
+  if (run.error && run.error !== "cancelled") await logActivity({ kind: "run", title: "Request didn't finish: " + run.title, status: "failed", convId, outcome: run.errorText });
+}
+async function appendMsg(convId, msg) {
+  const c = clone(get("conversations", convId)); if (!c) return;
+  c.messages.push(msg); if (c.messages.length > 160) c.messages = c.messages.slice(-160);
+  await save("conversations", c);
+}
+function paintLive() {
+  const el = $("#live-msg .body"); const rc = $("#receipt");
+  if (rc && S.run) rc.innerHTML = receiptHTML();
+  if (el && S.run) { const th = $("#thread"); const atB = th && (sessVisible() === "full" || th.scrollHeight - th.scrollTop - th.clientHeight < 90); el.innerHTML = aiBody(liveMsg(), true); if (th && atB) th.scrollTop = th.scrollHeight; }
+  else schedule();
+}
+const liveMsg = () => ({ id: S.run.msgId, text: S.run.text, refs: S.run.refs, sessions: S.run.sessions, run: { title: S.run.title, steps: S.run.steps, status: "running" } });
+const receiptHTML = () => S.run && S.run.steps[0].status === "in_progress" ? `<span class="dots"><i></i><i></i><i></i></span> Reading` : "Read";
+
+async function readFileAtt(f) {
+  const isImg = /^image\/(jpeg|png|webp|gif)$/.test(f.type);
+  const isText = /^text\//.test(f.type) || /\.(md|txt|csv|json|tsv)$/i.test(f.name);
+  const a = { id: nid("f"), name: f.name, size: f.size, kind: isImg ? "image" : isText ? "text file" : (/pdf$/.test(f.type) ? "PDF" : "file"), file: f };
+  if (isImg) a.preview = URL.createObjectURL(f);
+  if (isText) { try { a.excerpt = (await f.text()).slice(0, 20000); } catch {} }
+  return a;
+}
+async function sendFrom(key, projectId) {
+  if (S.run) { toast("Gogo is still working on your last request."); return; }
+  const text = (S.drafts[key] || "").trim(); const atts = S.atts[key] || [];
+  if (!text && !atts.length) return;
+  let conv = key.startsWith("conv-") ? clone(get("conversations", key.slice(5))) : null;
+  if (!conv) conv = { id: nid("c"), title: trunc(text || atts[0].name, 52), projectId: projectId || null, messages: [] };
+  const images = atts.filter(a => a.kind === "image").map(a => a.file);
+  let limitsOk = true;
+  if (images.length) { const lim = S.sample ? await S.sample.limits().catch(() => null) : null; limitsOk = !!(lim && lim.images); if (limitsOk) images.splice(lim.images.maxCount); }
+  const m = { id: nid("m"), role: "user", text, at: now(), atts: atts.map(a => ({ name: a.name, kind: a.kind, excerpt: a.excerpt ? a.excerpt.slice(0, 6000) : (a.kind === "PDF" ? "(Gogo can't read PDFs here. Ask the user to paste the relevant text.)" : a.kind === "image" && !limitsOk ? "(Image couldn't be sent to Gogo in this view.)" : undefined) })) };
+  conv.messages.push(m);
+  S.drafts[key] = ""; S.atts[key] = [];
+  await save("conversations", conv);
+  if (S.route.view !== "chat" || S.route.id !== conv.id) go("chat", conv.id); else render();
+  runAgent(conv.id, limitsOk ? images : []);
+}
+/* ---------- domain ---------- */
+async function completeTask(t, convId) {
+  const c = clone(t);
+  if (c.recurrence && c.recurrence !== "none" && c.due) {
+    const nx = nextOccurrence(c.due, c.recurrence);
+    c.lastDoneAt = now(); c.due = nx; c.remindedAt = null; c.overdueNoted = null;
+    await save("tasks", c);
+    await logActivity({ kind: "task", title: `Done: ${c.title}`, status: "completed", category: c.category, taskId: c.id, convId: convId || c.convId, outcome: "Next due " + fmtFull(nx) });
+  } else {
+    c.status = "done"; c.completedAt = now(); await save("tasks", c);
+    await logActivity({ kind: "task", title: `Done: ${c.title}`, status: "completed", category: c.category, taskId: c.id, convId: convId || c.convId, outcome: "Marked as done" });
+  }
+}
+async function reopenTask(t) { const c = clone(t); c.status = "open"; c.completedAt = null; await save("tasks", c); }
+async function snoozeTask(t, days = 1) {
+  const c = clone(t); c.due = (Math.max(c.due || now(), now())) + days * DAY; c.remindedAt = null; c.overdueNoted = null;
+  await save("tasks", c); toast(`Moved to ${fmtFull(c.due)}`);
+}
+async function createProject(name, purpose, nextStep, convId) {
+  const pr = { id: nid("p"), name: name || "Untitled project", purpose: purpose || "", nextStep: nextStep || "", status: "active", archived: false, decisions: [], milestones: [], files: [] };
+  await save("projects", pr);
+  await logActivity({ kind: "project", title: `Project created: ${pr.name}`, status: "completed", category: "Projects", projectId: pr.id, convId, outcome: "Workspace ready" });
+  return pr;
+}
+const DOW = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function schedText(a) {
+  if (a.frequency === "daily") return `Every day at ${a.time}`;
+  if (a.frequency === "weekly") return `Every ${DOW[a.dow] || "Monday"} at ${a.time}`;
+  return `Monthly on day ${a.dom} at ${a.time}`;
+}
+function computeNext(a, from = now()) {
+  const [h, m] = (a.time || "08:00").split(":").map(Number);
+  const d = new Date(from); d.setSeconds(0, 0); d.setHours(h, m);
+  if (a.frequency === "daily") { if (d.getTime() <= from) d.setDate(d.getDate() + 1); }
+  else if (a.frequency === "weekly") { let add = ((a.dow ?? 1) - d.getDay() + 7) % 7; d.setDate(d.getDate() + add); if (d.getTime() <= from) d.setDate(d.getDate() + 7); }
+  else { d.setDate(a.dom || 1); if (d.getTime() <= from) d.setMonth(d.getMonth() + 1); }
+  return d.getTime();
+}
+async function runAutomation(a) {
+  const c = clone(a); c.lastRun = now(); c.nextRun = computeNext(a, now() + 60e3); c.dueNoted = null; await save("automations", c);
+  await logActivity({ kind: "automation", title: `Routine started: ${a.name}`, status: "in_progress", category: "General", outcome: schedText(a) });
+  const conv = { id: nid("c"), title: a.name + " · " + fmtDay(now()), projectId: null, messages: [{ id: nid("m"), role: "user", at: now(), text: `Run my saved routine “${a.name}”.\n\nInstructions: ${a.instructions}\n\nPermission: ${a.permission === "draft_only" ? "only prepare drafts" : "ask me before anything consequential"}.` }] };
+  await save("conversations", conv); go("chat", conv.id); runAgent(conv.id);
+}
+async function decideApproval(a, decision) {
+  const c = clone(a); c.decidedAt = now();
+  if (decision === "reject") {
+    c.state = "rejected"; await save("approvals", c);
+    await logActivity({ kind: "approval", title: a.title, status: "rejected", category: approvalCat(a.type), convId: a.convId, approvalId: a.id, outcome: "You rejected it. Nothing was done." });
+    toast("Rejected. Nothing was done."); return;
+  }
+  c.state = "approved";
+  if (a.type === "email" || a.type === "message") {
+    c.result = "not_sent"; await save("approvals", c);
+    await logActivity({ kind: "approval", title: a.title, status: "approved", category: approvalCat(a.type), convId: a.convId, approvalId: a.id, outcome: "Final draft ready. Not sent — no email or messaging service is connected." });
+    toast("Approved. The final draft is ready for you to send.");
+  } else {
+    c.result = "for_you"; await save("approvals", c);
+    const t = { id: nid("t"), title: "Complete: " + a.title, description: [a.recipient && "Where/who: " + a.recipient, a.amount != null && `Amount: ${a.currency} ${a.amount}`, ...(a.details || []).map(d => `${d.label}: ${d.value}`)].filter(Boolean).join("\n"),
+      due: now() + DAY, priority: "high", category: approvalCat(a.type) === "Finance" ? "Bills" : approvalCat(a.type) === "Travel" ? "Travel" : "General", recurrence: "none", remindBefore: 60, status: "open", convId: a.convId, projectId: a.projectId || null, source: "Approval" };
+    await save("tasks", t);
+    await logActivity({ kind: "approval", title: a.title, status: "blocked", category: approvalCat(a.type), convId: a.convId, approvalId: a.id, taskId: t.id, outcome: "Approved, not submitted — no provider is connected. Added a task for you to complete it." });
+    toast("Approved. Added a task for you to complete it.");
+  }
+}
+
+/* reminders & scheduled routines: checked while the app is open */
+let ticking = false;
+async function tick() {
+  if (ticking || !S.loaded.tasks || !S.loaded.automations) return; ticking = true;
+  try {
+    const p = P(), t0 = now();
+    for (const t of S.tasks) {
+      if (t.status === "done" || !t.due) continue;
+      const at = t.due - (t.remindBefore || 0) * 6e4;
+      if (t.remindBefore != null && t0 >= at && !t.remindedAt && t0 - at < 3 * DAY) {
+        const c = clone(t); c.remindedAt = t0; await save("tasks", c);
+        if (p.notif.reminders) await notify({ title: "Reminder: " + trunc(t.title, 70), body: "Due " + rel(t.due), link: "tasks", taskId: t.id });
+        await logActivity({ kind: "reminder", title: "Reminder sent: " + t.title, status: "completed", category: t.category, taskId: t.id, outcome: "In-app reminder" });
+      }
+    }
+    for (const a of S.automations) {
+      if (!a.active || !a.nextRun || t0 < a.nextRun || a.dueNoted === a.nextRun) continue;
+      const c = clone(a); c.dueNoted = a.nextRun; await save("automations", c);
+      if (p.notif.scheduled) await notify({ title: `“${a.name}” is ready to run`, body: "Open Home to run it", link: "home" });
+    }
+  } finally { ticking = false; }
+}
+function startTicker() { setTimeout(tick, 2500); setInterval(tick, 30000); }
+
+/* ---------- shared bits ---------- */
+const statusMeta = {
+  completed:["Completed","ok"], confirmed:["Confirmed","ok"], approved:["Approved","ok"], submitted:["Submitted","ok"],
+  awaiting_approval:["Awaiting approval","wait"], waiting:["Waiting for you","wait"], suggested:["Suggested","wait"], drafted:["Drafted","wait"], scheduled:["Scheduled","wait"],
+  in_progress:["In progress","live"], running:["In progress","live"], blocked:["Blocked","bad"], failed:["Failed","bad"], rejected:["Rejected",""], stopped:["Stopped",""], partially_complete:["Partly done","wait"], pending:["Pending",""],
+};
+const pill = s => { const [l, c] = statusMeta[s] || [cap(String(s || "")), ""]; return `<span class="pill ${c}">${esc(l)}</span>`; };
+const chk = (done, attrs) => `<button class="check ${done ? "done" : ""}" ${attrs} aria-label="${done ? "Mark as not done" : "Mark as done"}">${done ? ic("check") : ""}</button>`;
+function emptyState(title, body, action) { return `<div class="empty"><div class="frieze"></div><h3>${esc(title)}</h3><p>${esc(body)}</p>${action || ""}</div>`; }
+function greetingWord() { const h = +fmtDate(now(), { hour: "numeric", hourCycle: "h23" }); return h < 5 ? "Good evening" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; }
+const displayName = () => P().preferredName || (S.me && S.me.name ? S.me.name.split(" ")[0] : "");
+function autosize(ta) { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 240) + "px"; }
+function syncSend(ta) { const b = ta.closest(".composer").querySelector(".send"); if (b) b.hidden = !ta.value.trim() && !(S.atts[ta.dataset.key] || []).length; }
+
+function composerHTML(key, placeholder, big) {
+  const atts = S.atts[key] || []; const running = !!S.run; const has = (S.drafts[key] || "").trim() || atts.length;
+  return `<div class="composer ${big ? "big" : ""}" data-key="${esc(key)}">
+    ${atts.length ? `<div class="attachments">${atts.map(a => `<span class="att">${a.preview ? `<img src="${a.preview}" alt="">` : ic("file", 'width="16" height="16"')}<span>${esc(a.name)}</span><button class="icon-btn" style="width:22px;height:22px" data-act="unattach" data-key="${esc(key)}" data-id="${a.id}" aria-label="Remove ${esc(a.name)}">${ic("x")}</button></span>`).join("")}</div>` : ""}
+    ${S.listening ? `<div class="partial" id="partial">${esc(S.partial) || "Listening…"}</div>` : ""}
+    <div class="inrow"><label class="sr" for="ta-${esc(key)}">Message Gogo</label>
+    <textarea id="ta-${esc(key)}" data-key="${esc(key)}" rows="1" placeholder="${esc(placeholder)}">${esc(S.drafts[key] || "")}</textarea>
+      <button class="plus" data-act="attach" data-key="${esc(key)}" data-accept="image/*,.txt,.md,.csv,.json,.tsv,.pdf,text/*" aria-label="Add a photo or file" title="Add a photo or file">${ic("plus")}</button>
+      ${S.dict ? `<button class="mic ${S.listening ? "on" : ""}" data-act="mic" aria-label="${S.listening ? "Stop dictation" : "Speak your message"}" title="${S.listening ? "Stop" : "Speak"}">${ic("mic")}</button>` : ""}
+      ${running ? `<button class="btn sm stop" data-act="stop">${ic("stop")} Stop</button>` : `<button class="send" data-act="send" data-key="${esc(key)}" aria-label="Send" ${has ? "" : "hidden"}>${ic("send")}</button>`}
+    </div></div>`;
+}
+
+/* ---------- HOME ---------- */
+const PANELS = {
+  today: { name: "Today’s schedule", ask: "Help me plan today around my tasks: " },
+  priority: { name: "Priority tasks", ask: "Help me prioritise my tasks: " },
+  followups: { name: "Follow-ups", ask: "Help me with my follow-ups: " },
+  bills: { name: "Upcoming bills", ask: "Help me manage my upcoming bills: " },
+  travel: { name: "Travel overview", ask: "Help me organise my travel: " },
+  reminders: { name: "Personal reminders", ask: "Set a reminder for me: " },
+  projects: { name: "Active projects", ask: "Give me a status update on my projects: " },
+};
+const openTasks = () => S.tasks.filter(t => t.status !== "done");
+function panelItems(id) {
+  const n = (P().panelOpts[id] || {}).count || 5; const sod = startOfDay(), eod = sod + DAY;
+  const byDue = (a, b) => (a.due || 9e15) - (b.due || 9e15);
+  let items = [];
+  if (id === "today") items = openTasks().filter(t => t.due && t.due < eod).sort(byDue);
+  if (id === "priority") items = openTasks().filter(t => t.priority === "high").sort(byDue);
+  if (id === "followups") items = openTasks().filter(t => t.category === "Follow-up").sort(byDue);
+  if (id === "bills") items = openTasks().filter(t => t.category === "Bills" || t.category === "Finance").sort(byDue);
+  if (id === "travel") items = openTasks().filter(t => t.category === "Travel").sort(byDue);
+  if (id === "reminders") items = openTasks().filter(t => t.remindBefore != null && t.due && ["General","Family","Health","Home"].includes(t.category)).sort(byDue);
+  return items.slice(0, n);
+}
+const PANEL_EMPTY = {
+  today: "Nothing due today. Your calendar isn’t connected, so only tasks show here.",
+  priority: "No high-priority tasks.", followups: "No follow-ups. Ask Gogo to track a reply you’re waiting on.",
+  bills: "No bills tracked yet. Tell Gogo when a bill is due.", travel: "No trips on the go.", reminders: "No personal reminders set.",
+  projects: "No active projects.",
+};
+function panelHTML(id, i, total) {
+  const meta = PANELS[id]; const cust = S.customizing;
+  let body;
+  if (id === "projects") {
+    const ps = S.projects.filter(p => !p.archived && p.status !== "done").slice(0, (P().panelOpts[id] || {}).count || 5);
+    body = ps.length ? `<ul class="plist">${ps.map(p => `<li><div class="t"><a href="#project-${p.id}"><b>${esc(p.name)}</b></a><small>${esc(p.nextStep ? "Next: " + p.nextStep : cap(p.status))}</small></div></li>`).join("")}</ul>` : `<div class="empty-mini">${PANEL_EMPTY[id]}</div>`;
+  } else {
+    const items = panelItems(id);
+    body = items.length ? `<ul class="plist">${items.map(t => `<li>${chk(false, `data-act="done" data-id="${t.id}"`)}<div class="t"><b>${esc(t.title)}</b><small>${t.due ? (t.due < now() ? "Overdue · " : "") + esc(id === "today" ? fmtTime(t.due) : rel(t.due)) : "No date"}${t.recurrence !== "none" ? " · repeats " + t.recurrence : ""}</small></div><span class="prio ${t.priority}" title="${t.priority} priority"></span></li>`).join("")}</ul>` : `<div class="empty-mini">${PANEL_EMPTY[id]}</div>`;
+  }
+  return `<section class="card panel" aria-label="${esc(meta.name)}">
+    <div class="ph"><h3 class="grow">${esc(meta.name)}</h3>
+    ${cust ? `<button class="icon-btn" data-act="pmove" data-id="${id}" data-d="-1" aria-label="Move up" ${i === 0 ? "disabled" : ""}>${ic("up")}</button><button class="icon-btn" data-act="pmove" data-id="${id}" data-d="1" aria-label="Move down" ${i === total - 1 ? "disabled" : ""}>${ic("down")}</button>
+      <select class="input" style="width:auto;padding:4px 6px" data-act="pcount" data-id="${id}" aria-label="Items to show">${[3,5,8].map(n => `<option ${((P().panelOpts[id] || {}).count || 5) === n ? "selected" : ""}>${n}</option>`).join("")}</select>
+      <button class="icon-btn" data-act="premove" data-id="${id}" aria-label="Remove panel">${ic("x")}</button>`
+    : `<button class="btn ghost sm" data-act="pask" data-id="${id}">Ask Gogo</button>`}</div>
+    ${body}</section>`;
+}
+function actionCards() {
+  const cards = []; const t0 = now();
+  S.approvals.filter(a => a.state === "awaiting").forEach(a => cards.push({ key: "ap" + a.id, tone: "", ctx: `Gogo has prepared “${a.title}” and needs your approval.`, src: `Drafted ${rel(a.createdAt)} · nothing sent yet`,
+    acts: [[ "Review", `data-act="goto" data-h="chat-${a.convId}"`, "primary"], ["Reject", `data-act="apdecide" data-id="${a.id}" data-d="reject"`]] }));
+  S.automations.filter(a => a.active && a.nextRun && a.nextRun <= t0).forEach(a => cards.push({ key: "au" + a.id + a.nextRun, tone: "calm", ctx: `Your routine “${a.name}” is due.`, src: schedText(a),
+    acts: [["Run now", `data-act="aurun" data-id="${a.id}"`, "primary"], ["Skip this time", `data-act="auskip" data-id="${a.id}"`]] }));
+  S.automations.filter(a => !a.confirmed).forEach(a => cards.push({ key: "auc" + a.id, tone: "calm", ctx: `Gogo suggested a routine: “${a.name}”. It’s off until you turn it on.`, src: schedText(a),
+    acts: [["Turn on", `data-act="auon" data-id="${a.id}"`, "primary"], ["Discard", `data-act="audel" data-id="${a.id}"`]] }));
+  openTasks().filter(t => t.due && t.due < t0).sort((a, b) => a.due - b.due).slice(0, 4).forEach(t => cards.push({ key: "od" + t.id + t.due, tone: "urgent", ctx: `“${t.title}” was due ${rel(t.due)}.`, src: `${t.category} · added by ${t.source === "Gogo" ? "Gogo" : "you"}`,
+    acts: [["Mark as handled", `data-act="done" data-id="${t.id}"`, "primary"], ["Tomorrow", `data-act="snooze" data-id="${t.id}"`], ["View details", `data-act="taskedit" data-id="${t.id}"`]] }));
+  openTasks().filter(t => t.due && t.due >= t0 && t.due < t0 + 3 * DAY && (t.category === "Bills" || t.category === "Finance")).forEach(t => cards.push({ key: "bl" + t.id, tone: "", ctx: `${t.title} is due ${rel(t.due)}.`, src: t.remindBefore != null ? "Reminder set" : "No reminder yet",
+    acts: [["View details", `data-act="taskedit" data-id="${t.id}"`], t.remindBefore == null ? ["Set reminder", `data-act="remind" data-id="${t.id}"`] : null, ["Mark as handled", `data-act="done" data-id="${t.id}"`, "primary"]].filter(Boolean) }));
+  openTasks().filter(t => t.category === "Follow-up" && t.due && t.due >= t0 && t.due < t0 + 2 * DAY).forEach(t => cards.push({ key: "fu" + t.id, tone: "", ctx: `Follow-up due ${rel(t.due)}: ${t.title}.`, src: t.description ? trunc(t.description, 80) : "Follow-up",
+    acts: [["Draft response", `data-act="askabout" data-q="${esc("Draft a follow-up message for: " + t.title + (t.description ? " — " + t.description : ""))}"`, "primary"], ["Remind me later", `data-act="snooze" data-id="${t.id}"`]] }));
+  openTasks().filter(t => t.category === "Travel" && t.due && t.due >= t0 && t.due < t0 + 14 * DAY).slice(0, 2).forEach(t => cards.push({ key: "tr" + t.id, tone: "calm", ctx: `Coming up ${rel(t.due)}: ${t.title}.`, src: "Travel",
+    acts: [["Organise trip", `data-act="askabout" data-q="${esc("Help me organise this trip and prepare an itinerary: " + t.title)}"`, "primary"]] }));
+  return cards.filter(c => !S.hidden.has(c.key)).slice(0, 8);
+}
+function viewHome() {
+  const p = P(); const name = displayName(); const cards = actionCards(); const loaded = S.loaded.tasks && S.loaded.approvals;
+  const panels = (p.panels || DEFAULT_PANELS).filter(id => PANELS[id]);
+  const missing = Object.keys(PANELS).filter(id => !panels.includes(id));
+  const recent = S.activity.slice().sort((a, b) => b.at - a.at).slice(0, 6);
+  const fresh = loaded && !S.tasks.length && !S.conversations.length;
+  return `<div class="view">
+  ${S.mem ? `<div class="banner">You’re using Digital Gogo outside your Claude account, so nothing will be saved after you close it.</div>` : ""}
+  ${S.slow ? `<div class="banner">Your saved data is taking a while to load. What you see may be out of date.</div>` : ""}
+  <header class="hello"><div><h1>${esc(greetingWord())}${name ? ", " + esc(name) : ""}. What shall we take care of today?</h1>
+    <div class="date">${esc(fmtDate(now(), { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}${p.city ? " · " + esc(p.city) : ""}</div></div>
+</header>
+  <div class="frieze"></div>
+  ${composerHTML("home", "Ask Gogo to organise, plan, research or take care of something…", true)}
+  <div class="chips" style="margin-top:14px">${["Book a flight for me","Plan my week","Organise my upcoming trip","Help me manage my bills","Find opportunities for my business","Draft a response to an important email","Remind me about something"].map(s => `<button class="chip" data-act="suggest" data-q="${esc(s)}">${esc(s)}</button>`).join("")}</div>
+
+  <div class="section-h"><h2>Needs your attention</h2></div>
+  <div class="grid attn">${!loaded ? `<div class="faint">Loading…</div>` : cards.length ? cards.map(c => `<article class="card acard ${c.tone}"><div class="ctx">${esc(c.ctx)}</div><div class="src">${esc(c.src)}</div><div class="acts">${c.acts.map(([l, a, k]) => `<button class="btn sm ${k || ""}" ${a}>${esc(l)}</button>`).join("")}<button class="btn ghost sm" data-act="hide" data-k="${esc(c.key)}">Not now</button></div></article>`).join("")
+    : fresh ? `<div class="card welcome"><h3>Welcome. Tell Gogo what’s on your plate.</h3><p class="muted" style="margin:0;max-width:62ch">Gogo keeps track of bills, follow-ups, trips and reminders, drafts messages for your approval, and organises bigger things into projects. Anything that needs your attention will appear here. Nothing is sent, booked or paid without your say-so.</p></div>`
+    : `<div class="faint">You’re all caught up.</div>`}</div>
+
+  <div class="section-h"><h2>Your panels</h2><div style="display:flex;gap:6px">${S.customizing && missing.length ? `<select class="input" style="width:auto" data-act="padd" aria-label="Add a panel"><option value="">Add a panel…</option>${missing.map(id => `<option value="${id}">${esc(PANELS[id].name)}</option>`).join("")}</select>` : ""}<button class="btn sm ${S.customizing ? "primary" : ""}" data-act="customize">${S.customizing ? "Done" : "Customise"}</button></div></div>
+  <div class="grid panels ${S.customizing ? "customizing" : ""}">${panels.length ? panels.map((id, i) => panelHTML(id, i, panels.length)).join("") : `<div class="faint">No panels. Choose Customise to add some.</div>`}</div>
+
+  <div class="section-h"><h2>Recent activity</h2><a href="#activity" class="small">See all activity</a></div>
+  <div class="card">${recent.length ? `<div class="rows">${recent.map(activityRow).join("")}</div>` : `<div class="empty-mini">Gogo’s work will be recorded here, including anything that fails.</div>`}</div>
+  </div>`;
+}
+function activityRow(a) {
+  const href = a.convId && get("conversations", a.convId) ? `#chat-${a.convId}` : a.taskId ? "#tasks" : a.projectId ? `#project-${a.projectId}` : "#activity";
+  return `<a class="rowi" href="${href}"><div class="grow"><b>${esc(a.title)}</b>${a.outcome ? `<div class="small muted">${esc(a.outcome)}</div>` : ""}</div>${pill(a.status)}<span class="when">${esc(rel(a.at))}</span></a>`;
+}
+function bellBtn() {
+  const n = S.notifications.filter(x => !x.read).length;
+  return `<button class="icon-btn" data-act="bell" aria-label="Notifications${n ? ", " + n + " unread" : ""}" style="position:relative">${ic("bell")}${n ? `<span style="position:absolute;top:5px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--terra)"></span>` : ""}</button>`;
+}
+/* ---------- CHAT ---------- */
+const remindText = m => !m ? "At due time" : m % 1440 === 0 ? `${m / 1440} day${m === 1440 ? "" : "s"} before` : m % 60 === 0 ? `${m / 60} hour${m === 60 ? "" : "s"} before` : `${m} min before`;
+const stepIcon = s => s === "completed" ? ic("check") : (s === "failed" || s === "blocked") ? ic("x") : "";
+function isLastMsg(m) { const c = currentConv(); const l = c && c.messages[c.messages.length - 1]; return !!(l && l.id === m.id); }
+function decidedLabel(m) {
+  const ap = (m.refs || []).filter(x => x.kind === "approval").map(x => get("approvals", x.id)).filter(Boolean);
+  if (!ap.length) return "Removed";
+  return ap.every(a => a.state === "rejected") ? "You rejected it" : ap.every(a => a.state === "approved") ? "You approved it" : "You decided";
+}
+function runCard(m, live) {
+  const r = m.run; if (!r || (live && r.steps.length < 2)) return "";
+  const resolved = r.status === "waiting" && (m.refs || []).every(x => x.kind === "approval" ? !(get("approvals", x.id) || {}).state || get("approvals", x.id).state !== "awaiting" : x.kind === "automation" ? !get("automations", x.id) || get("automations", x.id).confirmed : x.kind === "connect" ? !isLastMsg(m) : true);
+  const st = live ? "running" : resolved ? "done" : r.status;
+  const steps = resolved ? r.steps.map(s => s.status === "waiting" ? Object.assign({}, s, { status: "completed", label: /approval/.test(s.label) ? decidedLabel(m) : /connect/i.test(s.label) ? "You chose how to continue" : "You reviewed the routine", detail: "" }) : s) : r.steps; const key = "run" + m.id; const isOpen = key in S.runOpen ? S.runOpen[key] : (live && !(m.sessions || []).length);
+  const nDone = steps.filter(s => s.status === "completed").length;
+  const head = live ? `Working on: ${r.title}` : st === "waiting" ? `Waiting for you: ${r.title}` : st === "failed" ? `Didn’t finish: ${r.title}` : st === "stopped" ? `Stopped: ${r.title}` : `Done: ${r.title}`;
+  return `<details class="run" data-k="${key}" ${isOpen ? "open" : ""}><summary>${live ? '<span class="dots"><i></i><i></i><i></i></span>' : ""}<span class="grow">${esc(head)}</span>${pill(st === "done" ? "completed" : st)}<span class="small faint">${nDone}/${steps.length}</span><span class="chev">${ic("chev", 'width="16" height="16"')}</span></summary>
+    <ol class="steps">${steps.map(s => `<li class="${s.status}"><span class="si">${stepIcon(s.status)}</span><div>${esc(s.label)}${s.detail ? `<small>${esc(s.detail)}</small>` : ""}</div></li>`).join("")}</ol></details>`;
+}
+function aiBody(m, live) {
+  let h = "";
+  for (const x of m.sessions || []) h += sessCard(x, m.id);
+  h += runCard(m, live);
+  for (const p of splitCards(m.text || "", live)) {
+    if (p.t === "md") h += `<div class="bubble md">${md(p.v)}</div>`;
+    else if (p.t === "card") h += richCard(p.v, m.id);
+    else h += `<div class="bubble thinking"><span class="dots"><i></i><i></i><i></i></span> Preparing details</div>`;
+  }
+  if (live && !m.text && S.run && S.run.steps[0].status !== "in_progress" && !(m.sessions || []).length && S.run.steps.length < 2) h += `<div class="bubble thinking"><span class="dots"><i></i><i></i><i></i></span></div>`;
+  const seen = new Set();
+  for (const r of m.refs || []) { if (seen.has(r.kind + r.id)) continue; seen.add(r.kind + r.id); h += refCard(r, m); }
+  if (m.note) h += `<div class="note">${esc(m.note)}</div>`;
+  if (m.error) h += `<div class="err-note" role="alert">${esc(m.error)}</div>`;
+  return h;
+}
+function refCard(r, m) {
+  if (r.kind === "connect") {
+    const svc = SERVICES[r.id] || SERVICES.other; const c = currentConv(); const last = c && c.messages[c.messages.length - 1];
+    const active = (m && S.run && S.run.msgId === m.id) || (m && last && last.id === m.id);
+    return `<div class="rc connect-card"><div class="rc-h"><span class="svc-ico">${esc(svc.ico)}</span><div class="grow"><div class="kind">Gogo needs access</div><h4>Connect ${esc(svc.name)}</h4></div><span class="pill">Not connected</span></div>
+      <div class="rc-b">${r.label ? `<div>${esc(r.label)}</div>` : ""}<div class="small muted">If connected, Gogo could:</div><ul class="perm">${svc.perms.map(p => `<li>${ic("check", 'width="14" height="14"')}${esc(p)}</li>`).join("")}</ul></div>
+      ${active ? `<div class="rc-f"><button class="btn sm primary" data-act="connect" data-svc="${esc(r.id)}" data-chat="1">Connect ${esc(svc.name)}</button><button class="btn sm" data-act="connectskip" data-svc="${esc(r.id)}">Continue without connecting</button></div>` : ""}</div>`;
+  }
+  if (r.kind === "task") {
+    const t = get("tasks", r.id); if (!t) return `<div class="rc"><div class="rc-h"><div class="grow"><h4>${esc(r.label)}</h4><div class="kind">Task · deleted</div></div></div></div>`;
+    const done = t.status === "done";
+    return `<div class="rc"><div class="rc-h">${chk(done, `data-act="${done ? "undone" : "done"}" data-id="${t.id}"`)}<div class="grow"><h4>${esc(t.title)}</h4><div class="kind">${t.remindBefore != null ? "Reminder" : "Task"} · ${esc(t.category)}</div></div>${pill(done ? "completed" : "scheduled")}</div>
+      <div class="rc-b"><dl class="kv"><dt>Due</dt><dd>${t.due ? esc(fmtFull(t.due)) : "No date"}</dd>${t.recurrence !== "none" ? `<dt>Repeats</dt><dd>${esc(cap(t.recurrence))}</dd>` : ""}${t.remindBefore != null ? `<dt>Reminder</dt><dd>${esc(remindText(t.remindBefore))}, in this app</dd>` : ""}<dt>Priority</dt><dd>${esc(cap(t.priority))}</dd></dl></div>
+      <div class="rc-f"><button class="btn sm" data-act="taskedit" data-id="${t.id}">${ic("edit")} Edit</button>${t.recurrence !== "none" ? `<button class="btn sm ghost" data-act="onetime" data-id="${t.id}">Make it one-time</button>` : ""}<button class="btn sm ghost" data-act="taskdel" data-id="${t.id}">Delete</button></div></div>`;
+  }
+  if (r.kind === "approval") return approvalCard(get("approvals", r.id), r);
+  if (r.kind === "automation") {
+    const a = get("automations", r.id); if (!a) return `<div class="rc"><div class="rc-h"><div class="grow"><h4>${esc(r.label)}</h4><div class="kind">Routine · discarded</div></div></div></div>`;
+    return `<div class="rc"><div class="rc-h"><div class="grow"><h4>${esc(a.name)}</h4><div class="kind">Recurring routine</div></div>${a.active ? pill("scheduled") : `<span class="pill">Off</span>`}</div>
+      <div class="rc-b">${a.description ? `<div>${esc(a.description)}</div>` : ""}<dl class="kv"><dt>Each run</dt><dd>${esc(a.instructions)}</dd><dt>Schedule</dt><dd>${esc(schedText(a))}</dd><dt>Permission</dt><dd>${a.permission === "draft_only" ? "Only prepares drafts" : "Asks before anything consequential"}</dd><dt>Next run</dt><dd>${a.active ? esc(fmtFull(a.nextRun)) : "Not scheduled until you turn it on"}</dd></dl>
+      <div class="note">Routines run while Digital Gogo is open. If one comes due while it’s closed, it waits on Home for you to run it.</div></div>
+      <div class="rc-f">${a.active ? `<button class="btn sm" data-act="auoff" data-id="${a.id}">Pause</button>` : `<button class="btn sm primary" data-act="auon" data-id="${a.id}">Turn on</button>`}<button class="btn sm" data-act="auedit" data-id="${a.id}">${ic("edit")} Edit</button><button class="btn sm ghost" data-act="audel" data-id="${a.id}">Discard</button></div></div>`;
+  }
+  if (r.kind === "project") {
+    const p = get("projects", r.id); if (!p) return "";
+    return `<div class="rc"><div class="rc-h"><div class="grow"><h4>${esc(p.name)}</h4><div class="kind">Project</div></div>${pill(p.status === "done" ? "completed" : "in_progress")}</div>${p.purpose || p.nextStep ? `<div class="rc-b">${p.purpose ? `<div>${esc(p.purpose)}</div>` : ""}${p.nextStep ? `<div class="small muted">Next: ${esc(p.nextStep)}</div>` : ""}</div>` : ""}<div class="rc-f"><a class="btn sm" href="#project-${p.id}">Open project</a></div></div>`;
+  }
+  return "";
+}
+const AP_EXPLAIN = {
+  email: "No email service is connected, so approving won’t send anything. It saves this as your final draft for you to send yourself.",
+  message: "No messaging service is connected, so approving won’t send anything. It saves this as your final draft for you to send yourself.",
+};
+const AP_OTHER = "No booking or payment service is connected, so Gogo can’t carry this out. Approving records your decision and adds a task for you to complete it.";
+function approvalCard(a, r) {
+  if (!a) return `<div class="rc"><div class="rc-h"><div class="grow"><h4>${esc(r ? r.label : "Approval")}</h4><div class="kind">Removed</div></div></div></div>`;
+  const kind = { email: "Email", message: "Message", booking: "Booking", purchase: "Purchase", payment: "Payment", form: "Form submission", publish: "Publishing", cancel: "Cancellation" }[a.type] || "Action";
+  const st = a.state === "awaiting" ? pill("awaiting_approval") : a.state === "rejected" ? pill("rejected") : a.result === "not_sent" ? `<span class="pill ok">Approved · not sent</span>` : `<span class="pill wait">Approved · for you to complete</span>`;
+  const editing = S.open.has("apedit" + a.id);
+  const isMsg = a.type === "email" || a.type === "message";
+  const body = editing ? `<div class="field"><label for="apsub-${a.id}">Subject</label><input class="input" id="apsub-${a.id}" value="${esc(a.subject)}"></div><div class="field"><label for="aprec-${a.id}">Recipient</label><input class="input" id="aprec-${a.id}" value="${esc(a.recipient)}"></div><div class="field"><label for="apbody-${a.id}">Draft</label><textarea class="input" id="apbody-${a.id}" rows="8">${esc(a.body)}</textarea></div>`
+    : `<dl class="kv">${a.recipient ? `<dt>${isMsg ? "To" : "With"}</dt><dd>${esc(a.recipient)}</dd>` : ""}${a.subject ? `<dt>Subject</dt><dd>${esc(a.subject)}</dd>` : ""}${a.amount != null ? `<dt>Cost</dt><dd>${esc(a.currency)} ${esc(a.amount.toLocaleString())}</dd>` : ""}${(a.details || []).map(d => `<dt>${esc(d.label)}</dt><dd>${esc(d.value)}</dd>`).join("")}</dl>${a.body ? `<div class="draft">${esc(a.body)}</div>` : ""}${a.consequence ? `<div class="note bad">${esc(a.consequence)}</div>` : ""}`;
+  let foot;
+  if (a.state === "awaiting") foot = editing ? `<button class="btn sm primary" data-act="apsave" data-id="${a.id}">Save changes</button><button class="btn sm ghost" data-act="apedit" data-id="${a.id}">Cancel</button>`
+    : `<button class="btn sm primary" data-act="apdecide" data-id="${a.id}" data-d="approve">${ic("check")} Approve</button><button class="btn sm" data-act="apedit" data-id="${a.id}">${ic("edit")} Edit</button><button class="btn sm danger" data-act="apdecide" data-id="${a.id}" data-d="reject">Reject</button>`;
+  else foot = (a.state === "approved" && a.body) ? `<button class="btn sm" data-act="copy" data-id="${a.id}">Copy draft</button>` : "";
+  return `<div class="rc ap-card" style="border-color:${a.state === "awaiting" ? "var(--gold)" : "var(--line)"}"><div class="rc-h"><div class="grow"><div class="kind">${a.state === "awaiting" ? "Gogo is ready to…" : "Prepared by Gogo"}</div><h4>${esc(a.title)}</h4></div>${st}</div>
+    <div class="rc-b">${body}${a.state === "awaiting" && !editing ? `<div class="note">${esc(AP_EXPLAIN[a.type] || AP_OTHER)}</div>` : ""}${a.state === "approved" ? `<div class="small muted">Approved ${esc(rel(a.decidedAt))}. ${a.result === "not_sent" ? "Nothing was sent." : "Nothing was submitted or paid."}</div>` : ""}</div>
+    ${foot ? `<div class="rc-f">${foot}</div>` : ""}<div class="sr">${esc(kind)}</div></div>`;
+}
+function richCard(c, mid) {
+  if (!c || typeof c !== "object") return "";
+  const title = esc(c.title || "");
+  const wrap = (kind, body, foot = "") => `<div class="rc"><div class="rc-h"><div class="grow"><h4>${title}</h4><div class="kind">${kind}</div></div></div><div class="rc-b">${body}</div>${foot ? `<div class="rc-f">${foot}</div>` : ""}</div>`;
+  const arr = v => Array.isArray(v) ? v : [];
+  if (c.type === "itinerary") return wrap("Itinerary", arr(c.days).map(d => `<div class="day"><b>${esc(d && d.label)}</b><ul>${arr(d && d.items).map(it => `<li><span class="tm">${esc(it && it.time)}</span>${esc(it && it.text)}</li>`).join("")}</ul></div>`).join(""), `<button class="btn sm" data-act="cardcopy" data-m="${mid}">Copy itinerary</button>`);
+  if (c.type === "comparison") return wrap("Comparison", `<div class="tbl-wrap"><table><thead><tr>${arr(c.columns).map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${arr(c.rows).map(r => `<tr>${arr(r).map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${c.note ? `<div class="small muted">${esc(c.note)}</div>` : ""}`);
+  if (c.type === "checklist") { const items = arr(c.items).map(String); return wrap("Checklist", `<ul class="plist">${items.map(t => `<li><span class="check"></span><div class="t">${esc(t)}</div></li>`).join("")}</ul>`, `<button class="btn sm primary" data-act="addall" data-items="${esc(JSON.stringify(items.slice(0, 20)))}">Add all to my tasks</button>`); }
+  if (c.type === "summary") return wrap("Research summary · from Gogo’s knowledge, not live-checked", `<ul style="margin:0;padding-left:1.2em">${arr(c.points).map(p => `<li>${esc(p)}</li>`).join("")}</ul>${c.note ? `<div class="small muted">${esc(c.note)}</div>` : ""}`);
+  return "";
+}
+function msgHTML(m) {
+  if (m.role === "user") return `<div class="msg user glass">${esc(m.text)}${(m.atts || []).length ? `<div class="atts">${m.atts.map(a => `<span class="att">${ic(a.kind === "image" ? "img" : "file", 'width="15" height="15"')}<span>${esc(a.name)}</span></span>`).join("")}</div>` : ""}</div>`;
+  return `<div class="msg ai"><div class="body">${aiBody(m, false)}</div></div>`;
+}
+const dayLabel = ms => fmtDate(ms, { weekday: "long", day: "numeric", month: "long" });
+function viewChat() {
+  const conv = currentConv();
+  const key = conv ? "conv-" + conv.id : "chat-new";
+  const proj = conv && conv.projectId ? get("projects", conv.projectId) : null;
+  const live = S.run && conv && S.run.convId === conv.id;
+  let inner = "";
+  if (S.route.id && S.route.id !== "new" && !conv) inner = S.loaded.conversations ? `<div class="bubble">This conversation has been deleted. <a href="#chat-new">Start a new one</a>.</div>` : "";
+  else if (!conv) inner = `<div class="empty-chat">${mark(44)}<h3>What can Gogo take care of?</h3><p class="small" style="max-width:40ch;margin:0 auto 14px">Ask a question or hand over something that needs doing. Gogo shows its work and asks before anything is sent, booked or paid.</p><div class="chips" style="justify-content:center">${["Book a flight to Tokyo from Harare","Find three affordable hotels in Victoria Falls","Remind me to pay my insurance next Friday","Draft a reply to a client"].map(q => `<button class="chip glass" data-act="suggest" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>`;
+  else {
+    if (proj) inner += `<a class="ctx-chip glass" href="#project-${proj.id}">${ic("proj", 'width="15" height="15"')} ${esc(proj.name)} · project conversation</a>`;
+    let lastDay = null; const msgs = conv.messages; const lastUserIdx = msgs.map(m => m.role).lastIndexOf("user");
+    msgs.forEach((m, i) => {
+      const d = startOfDay(m.at || now()); if (d !== lastDay) { inner += `<div class="daysep">${esc(dayLabel(m.at || now()))}</div>`; lastDay = d; }
+      inner += msgHTML(m);
+      if (live && i === lastUserIdx && i === msgs.length - 1) inner += `<div class="receipt" id="receipt" aria-live="polite">${receiptHTML()}</div>`;
+    });
+    if (live) inner += `<div class="msg ai" id="live-msg"><div class="body">${aiBody(liveMsg(), true)}</div></div>`;
+  }
+  const v = sessVisible();
+  return `<div class="chatwrap ${v === "full" ? "with-sess" : v === "min" ? "with-pill" : ""}">
+    <div class="thread" id="thread"><div class="thread-inner">${inner}</div></div>
+    <div class="dock"><button class="jump glass" data-act="jump" aria-label="Jump to latest">${ic("down")}</button>${composerHTML(key, "Message Gogo")}</div>
+  </div>`;
+}
+/* ---------- browser session window (preview) ----------
+   Real: session id, the fields Gogo fills from the user's request, the plan, and a live https link.
+   Preview: the page itself. No website is visited and no results are shown or invented. */
+const SIM = {};
+const KIND = {
+  flights: { name: "Flights", act: "Search flights", ico: "✈" },
+  hotels: { name: "Places to stay", act: "Search stays", ico: "⌂" },
+  shopping: { name: "Shopping", act: "Search products", ico: "◇" },
+  search: { name: "Search", act: "Search", ico: "⌕" },
+  form: { name: "Form", act: "Review form", ico: "▤" },
+  email: { name: "New message", act: "Send", ico: "✉" },
+};
+const SERVICES = {
+  gmail: { name: "Gmail", host: "mail.google.com", ico: "M", does: "Send emails you approve and find messages that need a reply.", perms: ["Read your email to find what needs a reply", "Create drafts", "Send an email only after you approve it"] },
+  outlook: { name: "Microsoft Outlook", host: "outlook.office.com", ico: "O", does: "Email and calendar for work accounts.", perms: ["Read your email and calendar", "Create drafts and events", "Send only after you approve"] },
+  google_calendar: { name: "Google Calendar", host: "calendar.google.com", ico: "G", does: "Read your schedule, spot clashes and suggest times.", perms: ["See your events", "Propose changes, applied only after you approve"] },
+  whatsapp: { name: "WhatsApp", host: "web.whatsapp.com", ico: "W", does: "Send messages you approve.", perms: ["Send a message only after you approve it"] },
+  mobile_money: { name: "Mobile money", host: "mobile money", ico: "₵", does: "EcoCash, M-Pesa, MTN MoMo and others: pay bills you approve.", perms: ["See balances and bills", "Pay only after you approve each payment"] },
+  electricity: { name: "Prepaid electricity", host: "prepaid tokens", ico: "⚡", does: "Buy ZESA, Eskom and other prepaid tokens where providers allow it.", perms: ["Buy tokens only after you approve each purchase"] },
+  other: { name: "this service", host: "service", ico: "◎", does: "Act on your behalf in this service.", perms: ["Act only after you approve"] },
+};
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function newSid() { const h = () => Math.random().toString(16).slice(2, 6).toUpperCase().padEnd(4, "0"); return `GG-${h()}-${h()}`; }
+function safeUrl(u) { try { const x = new URL(String(u)); return x.protocol === "https:" ? x.href : null; } catch { return null; } }
+const hostOf = u => { try { return new URL(u).host.replace(/^www\./, ""); } catch { return "the site"; } };
+function currentConv() {
+  if (S.route.view !== "chat") return null;
+  if (S.route.id === "new") return null;
+  if (S.route.id) return get("conversations", S.route.id);
+  return S.conversations.filter(c => !c.projectId).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0] || null;
+}
+function sessVisible() {
+  if (!S.sess) return null; const st = SIM[S.sess.sid]; if (!st) return null;
+  const c = currentConv(); if (!c || c.id !== st.convId) return null;
+  return S.sess.min ? "min" : "full";
+}
+function showSession(sid) { S.sess = { sid, min: false, plan: false }; paintSession(true); syncSessLayout(true); }
+function syncSessLayout(scroll) {
+  const cw = $(".chatwrap"); const v = sessVisible();
+  if (cw) { cw.classList.toggle("with-sess", v === "full"); cw.classList.toggle("with-pill", v === "min"); }
+  if (scroll) { const th = $("#thread"); if (th) setTimeout(() => { th.scrollTop = th.scrollHeight; }, 380); }
+}
+function sessStatus(st) {
+  if (st.kind === "email") return { start: "Starting", load: "Opening compose", fill: "Writing your " + (st.type === "message" ? "message" : "email"), click: "", done: "Draft ready · not sent", stopped: "Stopped" }[st.phase] || "";
+  return { start: "Starting", load: "Loading " + hostOf(st.url), fill: "Filling in your details", click: "Preparing the search", done: "Ready · preview", stopped: "Stopped" }[st.phase] || "";
+}
+function planItems(st) {
+  if (st.kind === "email") {
+    const svc = SERVICES[st.via] || SERVICES.other;
+    const it = ["Open compose session " + st.sid, `Open ${svc.name} compose (preview, not connected)`, "Enter recipient: " + st.fields[0].value, "Enter subject: " + st.fields[1].value, "Write the message", "Stop before Send: waiting for your approval"];
+    const ix = st.phase === "start" ? 0 : st.phase === "load" ? 1 : st.phase === "fill" ? (st.target === "go" ? 5 : 2 + Math.max(0, st.active)) : 5;
+    return it.map((label, i) => ({ label, status: st.phase === "stopped" ? (i < st.stoppedAt ? "completed" : i === st.stoppedAt ? "blocked" : "pending") : i < ix ? "completed" : i === ix ? (i === 5 ? "waiting" : "in_progress") : "pending" }));
+  }
+  const items = ["Open browser session " + st.sid, "Load " + hostOf(st.url), ...st.fields.map(f => `Enter ${f.label.toLowerCase()}: ${f.value}`), KIND[st.kind].act, "Hand you the live link"];
+  const n = st.fields.length;
+  let idx = st.phase === "start" ? 0 : st.phase === "load" ? 1 : st.phase === "fill" ? (st.target === "go" ? 2 + n : 2 + Math.max(0, st.active)) : st.phase === "click" ? 2 + n : items.length;
+  return items.map((label, i) => ({ label, status: st.phase === "stopped" ? (i < st.stoppedAt ? "completed" : i === st.stoppedAt ? "blocked" : "pending") : i < idx ? "completed" : i === idx ? "in_progress" : "pending" }));
+}
+function composePage(st) {
+  const svc = SERVICES[st.via] || SERVICES.other;
+  return `<div class="sim-page compose"><div class="sim-h"><span class="ico">✉</span><div><b>${st.type === "message" ? "New message" : "New email"}</b><small>${esc(svc.name)} · not connected · draft only</small></div></div>
+    <div class="sf cf" data-i="0"><label>To</label><div class="v"><span class="txt"></span><i class="caret"></i></div></div>
+    ${st.type === "message" ? `<div class="sf cf" data-i="1" style="display:none"><div class="v"><span class="txt"></span></div></div>` : `<div class="sf cf" data-i="1"><label>Subject</label><div class="v"><span class="txt"></span><i class="caret"></i></div></div>`}
+    <div class="sf cbody" data-i="2"><div class="v"><span class="txt"></span><i class="caret"></i></div></div>
+    <div style="display:flex;align-items:center;gap:10px"><button class="sim-go" tabindex="-1">Send</button><span style="font-size:12px;color:#7b8090">Gogo won’t press this</span></div></div>`;
+}
+function sessHTML(st) {
+  const k = KIND[st.kind] || KIND.search;
+  return `<div class="sess ${S.sess.plan ? "plan-open" : ""}" data-phase="${st.phase}" role="region" aria-label="Browser session ${st.sid}">
+    <div class="sess-chrome"><div class="sess-addr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span class="addr-t">${esc(st.kind === "email" ? `Draft · ${(SERVICES[st.via] || SERVICES.other).name} not connected` : hostOf(st.url))}</span></div><span class="sess-id">${esc(st.sid)}</span><span class="sess-tag" title="Gogo isn’t connected to a live browser yet. Nothing on this page is fetched from the web.">${st.kind === "email" ? "Draft" : "Preview"}</span></div>
+    <div class="sess-view"><div class="sess-prog"></div>
+      <div class="sim-start"><div><div class="spin"></div>Starting session ${esc(st.sid)}…</div></div>
+      ${st.kind === "email" ? composePage(st) : `<div class="sim-page"><div class="sim-h"><span class="ico">${k.ico}</span><div><b>${esc(k.name)}</b><small>${esc(st.title)}</small></div></div>
+        <div class="sim-fields">${st.fields.map((f, i) => `<div class="sf" data-i="${i}"><label>${esc(f.label)}</label><div class="v"><span class="txt"></span><i class="caret"></i></div></div>`).join("")}</div>
+        <button class="sim-go" tabindex="-1">${esc(k.act)}</button></div>`}
+      <div class="sim-result" aria-live="polite"><b class="res-h"></b><span class="res-b"></span><br>${st.kind === "email" ? `<a href="#" data-act="sessreview">Review the draft</a>` : st.url ? `<a href="${esc(st.url)}" target="_blank" rel="noopener noreferrer">Open live search on ${esc(hostOf(st.url))}</a>` : ""}</div>
+      <div class="sim-cursor" aria-hidden="true"></div>
+      <div class="sess-plan"><h5>Plan</h5><ol class="plan-l"></ol><p style="font-size:12.5px;color:#7b8090;margin:12px 0 0">This window is a preview of the steps. Gogo isn’t connected to a live browser yet, so no website is visited and nothing is booked.</p></div>
+    </div>
+    <div class="sess-ctrls"><button class="sctl" data-act="sessplan" aria-pressed="${S.sess.plan}"><span class="dots"><i></i><i></i><i></i></span> Plan</button><button class="sctl round-c" data-act="sessmin" aria-label="Minimise session window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14h6v6M20 10h-6V4"/></svg></button><button class="sctl round-c" data-act="sessclose" aria-label="Close session window">${ic("x")}</button></div>
+  </div>`;
+}
+function paintSession(rebuild) {
+  const root = $("#session-root"); if (!root) return; const vis = sessVisible();
+  if (!vis) { if (root.innerHTML) root.innerHTML = ""; root.dataset.sid = ""; root.dataset.mode = ""; return; }
+  const st = SIM[S.sess.sid];
+  if (rebuild || root.dataset.sid !== st.sid || root.dataset.mode !== vis) {
+    root.dataset.sid = st.sid; root.dataset.mode = vis;
+    root.innerHTML = vis === "min" ? `<button class="sess-pill" data-act="sessmax">${st.phase === "done" || st.phase === "stopped" ? "" : '<span class="live"></span>'}<span>${esc(st.sid)}</span><span class="st" style="opacity:.75">${esc(sessStatus(st))}</span></button>` : sessHTML(st);
+  }
+  if (vis === "min") { const p = root.querySelector(".st"); if (p) p.textContent = sessStatus(st); return; }
+  const el = root.querySelector(".sess"); el.dataset.phase = st.phase; el.classList.toggle("plan-open", !!S.sess.plan);
+  st.fields.forEach((f, i) => { const sf = el.querySelector(`.sf[data-i="${i}"]`); if (!sf) return; sf.querySelector(".txt").textContent = f.value.slice(0, f.typed); sf.classList.toggle("on", st.target === "field" && st.active === i); if (sf.classList.contains("cbody")) sf.scrollTop = sf.scrollHeight; });
+  const done = st.phase === "done", stopped = st.phase === "stopped";
+  const em = st.kind === "email";
+  el.querySelector(".res-h").textContent = stopped ? "Session stopped" : em ? "Draft ready, not sent" : "Search ready";
+  el.querySelector(".res-b").textContent = stopped ? (em ? "Nothing was saved or sent." : "Nothing was searched or booked.") : em ? "Gogo stopped before Send. It’s waiting for your approval." : "This preview can’t load live results, so nothing was searched or booked.";
+  el.querySelector(".plan-l").innerHTML = planItems(st).map(p => `<li class="${p.status}"><span class="si">${p.status === "completed" ? ic("check") : p.status === "blocked" ? ic("x") : ""}</span>${esc(p.label)}</li>`).join("");
+  const at = el.querySelector(".addr-t"); if (at) at.textContent = em ? `Draft · ${(SERVICES[st.via] || SERVICES.other).name} not connected` : hostOf(st.url);
+  const cur = el.querySelector(".sim-cursor"); const view = el.querySelector(".sess-view");
+  const tgt = st.target === "field" ? el.querySelector(`.sf[data-i="${st.active}"]`) : st.target === "go" ? el.querySelector(".sim-go") : null;
+  if (tgt && !done && !stopped) {
+    const vr = view.getBoundingClientRect(), r = tgt.getBoundingClientRect();
+    cur.style.transform = `translate(${r.left - vr.left + Math.min(r.width * .7, r.width - 14)}px, ${r.top - vr.top + r.height * .6}px)`; cur.style.opacity = 1;
+  } else cur.style.opacity = 0;
+}
+async function simulate(st, signal) {
+  const wait = ms => new Promise((res, rej) => {
+    if (signal && signal.aborted) return rej(new Error("stopped"));
+    const t = setTimeout(res, reduceMotion ? 0 : ms);
+    if (signal) signal.addEventListener("abort", () => { clearTimeout(t); rej(new Error("stopped")); }, { once: true });
+  });
+  const p = () => { if (S.sess && S.sess.sid === st.sid) paintSession(); };
+  st.phase = "start"; p(); await wait(1100);
+  st.phase = "load"; p(); await wait(1000);
+  st.phase = "fill";
+  for (let i = 0; i < st.fields.length; i++) {
+    st.active = i; st.target = "field"; p(); await wait(560);
+    const f = st.fields[i], n = f.value.length; if (!n) continue;
+    const long = n > 80, step = Math.max(1, Math.ceil(n / (long ? 70 : 16)));
+    for (let c = 0; c < n; c += step) { f.typed = c; p(); await wait(long ? 38 : 48); }
+    f.typed = n; p(); await wait(240);
+  }
+  st.active = -1; st.target = "go"; p(); await wait(620);
+  if (st.kind === "email") { st.phase = "done"; p(); return; }
+  st.phase = "click"; p(); await wait(520);
+  st.phase = "done"; st.target = null; p();
+}
+function sessionTool(run, conv, step, done, str) {
+  return { name: "open_browser_session",
+    description: "Open a visible browser session window showing the website task you're setting up (flights, hotels, shopping, a search or a form), with the fields filled from the user's request. It is a PREVIEW: no website is visited and no results are retrieved. Returns a session id and a real link the user can open for live results.",
+    inputSchema: { type: "object", properties: {
+      kind: { type: "string", enum: ["flights","hotels","shopping","search","form"] },
+      title: { type: "string", description: "Short, e.g. 'Harare → Tokyo · 2–16 Dec · 1 adult economy'" },
+      url: { type: "string", description: "Real https link for live results. Flights: https://www.google.com/travel/flights?q=<URL-encoded 'Flights from Harare to Tokyo on 2026-12-02 returning 2026-12-16 economy 1 adult'>. Hotels: https://www.google.com/travel/hotels?q=<encoded>. Otherwise https://www.google.com/search?q=<encoded>." },
+      fields: { type: "array", description: "2–6 fields as the site would ask, e.g. From, To, Depart, Return, Passengers, Class", items: { type: "object", properties: { label: { type: "string" }, value: { type: "string" } } } } },
+      required: ["kind","title","fields"] },
+    async execute(i, context) {
+      const kind = KIND[i.kind] ? i.kind : "search";
+      const fields = (Array.isArray(i.fields) ? i.fields : []).slice(0, 6).map(f => ({ label: trunc(str(f && f.label), 24) || "Field", value: trunc(str(f && f.value), 60), typed: 0 })).filter(f => f.value);
+      if (!fields.length) throw new Error("fields are required");
+      const title = trunc(str(i.title), 80) || KIND[kind].name;
+      const url = safeUrl(i.url) || "https://www.google.com/search?q=" + encodeURIComponent([title, ...fields.map(f => f.value)].join(" "));
+      const st = { sid: newSid(), kind, title, url, fields, phase: "start", active: -1, target: null, convId: conv.id };
+      SIM[st.sid] = st;
+      run.sessions.push({ sid: st.sid, kind, title, url, fields: fields.map(f => ({ label: f.label, value: f.value })) });
+      const s = step(`Opening browser session ${st.sid}`);
+      showSession(st.sid);
+      try { await simulate(st, context && context.signal); }
+      catch { st.stoppedAt = planItems(Object.assign({}, st)).findIndex(x => x.status === "in_progress"); st.phase = "stopped"; st.target = null; paintSession(); done(s, "blocked", "Stopped"); return { session_id: st.sid, stopped: true }; }
+      done(s, "completed", "Preview only: no website was visited");
+      await logActivity({ kind: "session", title: `Browser session ${st.sid}: ${title}`, status: "drafted", category: kind === "flights" || kind === "hotels" ? "Travel" : "General", convId: conv.id, outcome: "Search prepared as a preview. No website visited, nothing booked." });
+      return { session_id: st.sid, status: "preview_only", link: url, note: "Only a preview was shown. No website was visited and no prices or results were retrieved. Tell the user the search is set up, give them the link for live results, and don't quote prices as if found." };
+    } };
+}
+async function composeSession(run, conv, info, signal, step, done) {
+  const svc = SERVICES[info.via] ? info.via : "other";
+  const st = { sid: newSid(), kind: "email", type: info.type, via: svc, title: info.title || "Draft", url: "https://" + (SERVICES[svc].host.includes(".") ? SERVICES[svc].host : "drafts.gogo") + "/",
+    fields: [{ label: "To", value: trunc(info.recipient || "(add a recipient)", 80), typed: 0 }, { label: "Subject", value: trunc(info.subject || "", 100), typed: 0 }, { label: "Message", value: info.body.slice(0, 1600), typed: 0 }],
+    phase: "start", active: -1, target: null, convId: conv.id };
+  SIM[st.sid] = st;
+  run.sessions.push({ sid: st.sid, kind: "email", type: info.type, via: svc, title: st.title, url: st.url, fields: st.fields.map(f => ({ label: f.label, value: f.value })) });
+  const s = step(`Writing the draft in session ${st.sid}`);
+  showSession(st.sid);
+  try { await simulate(st, signal); }
+  catch { st.stoppedAt = planItems(Object.assign({}, st)).findIndex(x => x.status === "in_progress"); st.phase = "stopped"; st.target = null; paintSession(); done(s, "blocked", "Stopped"); return { stopped: true }; }
+  done(s, "completed", "Typed in a compose preview; not sent");
+  return { sid: st.sid };
+}
+function sessCard(x, mid) {
+  return `<div class="rc sess-card"><div class="rc-h"><span class="sdot">${ic("act")}</span><div class="grow"><h4>${esc(x.title)}</h4><div class="kind">${x.kind === "email" ? `Compose session ${esc(x.sid)} · draft, not sent` : `Browser session ${esc(x.sid)} · preview, no website visited`}</div></div></div>
+    <div class="rc-f"><button class="btn sm" data-act="sessopen" data-sid="${esc(x.sid)}" data-m="${esc(mid)}">Show window</button>${x.kind !== "email" && safeUrl(x.url) ? `<a class="btn sm primary" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Open live search</a>` : ""}</div></div>`;
+}
+function reopenSession(sid, mid) {
+  if (!SIM[sid]) {
+    const conv = currentConv(); const m = conv && conv.messages.find(x => x.id === mid);
+    const x = m && (m.sessions || []).find(y => y.sid === sid); if (!x) return;
+    SIM[sid] = { sid, kind: x.kind, type: x.type, via: x.via, title: x.title, url: x.url, fields: x.fields.map(f => Object.assign({}, f, { typed: f.value.length })), phase: "done", active: -1, target: null, convId: conv.id };
+  }
+  showSession(sid);
+}
+/* ---------- PROJECTS ---------- */
+function viewProjects() {
+  const showArch = S.projTab === "archived";
+  const ps = S.projects.filter(p => !!p.archived === showArch).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  return `<div class="view"><div class="page-h"><div><h1>Projects</h1><p>Give longer-running work its own space, with its own conversations, files and decisions.</p></div><button class="btn primary" data-act="projnew">${ic("plus")} New project</button></div>
+    <div class="tabs" role="tablist"><button class="${showArch ? "" : "on"}" data-act="ptab" data-t="overview">Active</button><button class="${showArch ? "on" : ""}" data-act="ptab" data-t="archived">Archived</button></div>
+    ${ps.length ? `<div class="grid projgrid">${ps.map(p => {
+      const nt = S.tasks.filter(t => t.projectId === p.id && t.status !== "done").length; const nc = S.conversations.filter(c => c.projectId === p.id).length;
+      return `<a class="card proj" href="#project-${p.id}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3>${esc(p.name)}</h3>${pill(p.status === "done" ? "completed" : p.status === "on hold" ? "blocked" : "in_progress")}</div>${p.purpose ? `<div class="muted small">${esc(trunc(p.purpose, 120))}</div>` : ""}${p.nextStep ? `<div class="small">Next: ${esc(trunc(p.nextStep, 80))}</div>` : ""}<div class="meta"><span>${nc} conversation${nc === 1 ? "" : "s"}</span><span>${nt} open task${nt === 1 ? "" : "s"}</span><span>${(p.files || []).length} file${(p.files || []).length === 1 ? "" : "s"}</span></div></a>`; }).join("")}</div>`
+    : showArch ? emptyState("No archived projects", "Archive a project when it’s finished to keep this list tidy.") : emptyState("Start your first project", "Family travel, business development, a house move, an event — anything that will take more than one conversation.", `<button class="btn primary" data-act="projnew">${ic("plus")} New project</button>`)}</div>`;
+}
+function viewProject() {
+  const p = get("projects", S.route.id);
+  if (!p) return `<div class="view">${S.loaded.projects ? emptyState("Project not found", "It may have been deleted.", `<a class="btn" href="#projects">Back to projects</a>`) : `<div class="faint">Loading…</div>`}</div>`;
+  const convs = S.conversations.filter(c => c.projectId === p.id).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  const tasks = S.tasks.filter(t => t.projectId === p.id).sort((a, b) => (a.status === "done") - (b.status === "done") || (a.due || 9e15) - (b.due || 9e15));
+  const pend = S.approvals.filter(a => a.projectId === p.id && a.state === "awaiting");
+  const key = "proj-" + p.id;
+  return `<div class="view"><a href="#projects" class="small" style="text-decoration:none">← Projects</a>
+    <div class="page-h" style="margin-top:8px"><div><h1>${esc(p.name)}</h1>${p.purpose ? `<p>${esc(p.purpose)}</p>` : ""}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-act="projedit" data-id="${p.id}">${ic("edit")} Edit</button><button class="btn" data-act="projarch" data-id="${p.id}">${p.archived ? "Restore" : "Archive"}</button><button class="btn danger" data-act="projdel" data-id="${p.id}">${ic("trash")} Delete</button></div></div>
+    <div class="ws"><div>
+      ${composerHTML(key, `Ask Gogo about ${p.name}…`)}
+      <div class="small faint" style="margin:6px 4px 0">Conversations here use this project’s files and decisions, and nothing from your other projects.</div>
+      <div class="section-h"><h2>Conversations</h2></div>
+      <div class="card">${convs.length ? `<div class="rows">${convs.map(c => `<a class="rowi" href="#chat-${c.id}"><div class="grow"><b>${esc(c.title)}</b><div class="small muted">${c.messages.length} messages</div></div><span class="when">${esc(rel(c.updatedAt))}</span></a>`).join("")}</div>` : `<div class="empty-mini">No conversations yet. Ask Gogo something above to start one.</div>`}</div>
+      <div class="section-h"><h2>Tasks</h2><button class="btn sm" data-act="tasknew" data-proj="${p.id}">${ic("plus")} Add task</button></div>
+      <div class="card">${tasks.length ? `<ul class="plist">${tasks.map(taskLi).join("")}</ul>` : `<div class="empty-mini">No tasks linked to this project.</div>`}</div>
+      <div class="section-h"><h2>Files</h2><button class="btn sm" data-act="projfile" data-id="${p.id}">${ic("clip")} Upload</button></div>
+      <div class="card">${(p.files || []).length ? `<div class="rows">${p.files.map(f => `<div class="rowi">${ic("file", 'width="18" height="18"')}<div class="grow"><b>${f.url && /^\/_blob\//.test(f.url) ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a>` : esc(f.name)}</b><div class="small muted">${Math.max(1, Math.round((f.size || 0) / 1024))} KB · ${f.excerpt ? "Gogo can read this" : "Stored; Gogo can’t read its contents"}</div></div><button class="icon-btn" data-act="projfiledel" data-id="${p.id}" data-f="${f.id}" aria-label="Remove ${esc(f.name)}">${ic("trash")}</button></div>`).join("")}</div>` : `<div class="empty-mini">Upload notes, CSVs, documents or images for this project. Gogo can read text files (.txt, .md, .csv, .json).</div>`}</div>
+    </div><aside>
+      <div class="card"><h3>Status</h3><div style="display:flex;gap:8px;align-items:center">${pill(p.status === "done" ? "completed" : p.status === "on hold" ? "blocked" : "in_progress")}<select class="input" style="width:auto" data-act="projstatus" data-id="${p.id}" aria-label="Project status">${["active","on hold","done"].map(s => `<option ${p.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>${p.nextStep ? `<p class="small" style="margin:10px 0 0">Next: ${esc(p.nextStep)}</p>` : ""}</div>
+      ${pend.length ? `<div class="card"><h3>Pending approvals</h3>${pend.map(a => `<a class="rowi" href="#chat-${a.convId}"><div class="grow"><b>${esc(a.title)}</b></div>${pill("awaiting_approval")}</a>`).join("")}</div>` : ""}
+      <div class="card"><h3>Milestones</h3>${(p.milestones || []).length ? `<ul class="plist">${p.milestones.map(m => `<li>${chk(m.done, `data-act="msdone" data-id="${p.id}" data-m="${m.id}"`)}<div class="t"><b style="${m.done ? "text-decoration:line-through;color:var(--ink-3)" : ""}">${esc(m.text)}</b>${m.due ? `<small>${esc(fmtDay(m.due))}</small>` : ""}</div><button class="icon-btn" style="width:26px;height:26px" data-act="msdel" data-id="${p.id}" data-m="${m.id}" aria-label="Remove milestone">${ic("x")}</button></li>`).join("")}</ul>` : `<div class="empty-mini">No milestones yet.</div>`}
+        <form data-form="ms" data-id="${p.id}" style="display:flex;gap:6px;margin-top:8px"><input class="input" name="t" placeholder="Add a milestone" aria-label="New milestone"><button class="btn sm">Add</button></form></div>
+      <div class="card"><h3>Decisions</h3>${(p.decisions || []).length ? `<ul class="plist">${p.decisions.map(d => `<li><div class="t">${esc(d.text)}<small>${esc(fmtDay(d.at))}</small></div><button class="icon-btn" style="width:26px;height:26px" data-act="decdel" data-id="${p.id}" data-d="${d.id}" aria-label="Remove decision">${ic("x")}</button></li>`).join("")}</ul>` : `<div class="empty-mini">Important decisions and confirmed facts go here.</div>`}
+        <form data-form="dec" data-id="${p.id}" style="display:flex;gap:6px;margin-top:8px"><input class="input" name="t" placeholder="Record a decision" aria-label="New decision"><button class="btn sm">Add</button></form></div>
+    </aside></div></div>`;
+}
+
+/* ---------- TASKS & AUTOMATIONS ---------- */
+function taskLi(t) {
+  const done = t.status === "done"; const over = !done && t.due && t.due < now();
+  return `<li>${chk(done, `data-act="${done ? "undone" : "done"}" data-id="${t.id}"`)}<div class="t"><b style="${done ? "text-decoration:line-through;color:var(--ink-3)" : ""}">${esc(t.title)}</b><small>${over ? '<span style="color:var(--terra)">Overdue</span> · ' : ""}${t.due ? esc(fmtFull(t.due)) : "No date"} · ${esc(t.category)}${t.recurrence !== "none" ? " · repeats " + esc(t.recurrence) : ""}${t.remindBefore != null ? " · reminder" : ""}</small></div><span class="prio ${t.priority}" title="${esc(t.priority)} priority"></span><button class="icon-btn" data-act="taskedit" data-id="${t.id}" aria-label="Edit ${esc(t.title)}">${ic("edit")}</button></li>`;
+}
+function viewTasks() {
+  const tab = S.taskTab; const f = S.taskFilter; const sod = startOfDay();
+  let tasks = S.tasks.slice();
+  if (f === "open") tasks = tasks.filter(t => t.status !== "done");
+  if (f === "today") tasks = tasks.filter(t => t.status !== "done" && t.due && t.due < sod + DAY);
+  if (f === "upcoming") tasks = tasks.filter(t => t.status !== "done" && t.due && t.due >= sod + DAY);
+  if (f === "recurring") tasks = tasks.filter(t => t.recurrence !== "none");
+  if (f === "done") tasks = tasks.filter(t => t.status === "done").sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+  else tasks.sort((a, b) => (a.due || 9e15) - (b.due || 9e15));
+  const autos = S.automations.slice().sort((a, b) => (a.nextRun || 0) - (b.nextRun || 0));
+  return `<div class="view"><div class="page-h"><div><h1>Tasks & routines</h1><p>Reminders appear in this app when they’re due, while Digital Gogo is open.</p></div>
+    ${tab === "tasks" ? `<button class="btn primary" data-act="tasknew">${ic("plus")} New task</button>` : `<button class="btn primary" data-act="aunew">${ic("plus")} New routine</button>`}</div>
+    <div class="tabs"><button class="${tab === "tasks" ? "on" : ""}" data-act="ttab" data-t="tasks">Tasks</button><button class="${tab === "autos" ? "on" : ""}" data-act="ttab" data-t="autos">Routines</button></div>
+    ${tab === "tasks" ? `<div class="filters">${[["open","Open"],["today","Today"],["upcoming","Upcoming"],["recurring","Repeating"],["done","Done"]].map(([k, l]) => `<button class="chip" style="${f === k ? "border-color:var(--green);color:var(--ink);font-weight:600" : ""}" data-act="tfilter" data-f="${k}">${l}</button>`).join("")}</div>
+      <div class="card">${tasks.length ? `<ul class="plist">${tasks.map(taskLi).join("")}</ul>` : `<div class="empty-mini">${f === "done" ? "Nothing completed yet." : "Nothing here. Add a task, or tell Gogo something like “Remind me to pay my insurance next Friday”."}</div>`}</div>`
+    : `<p class="muted" style="margin-top:0">Saved routines Gogo carries out on a schedule. Each one stays off until you turn it on.</p>${autos.length ? `<div class="grid">${autos.map(a => `<div class="card"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><h3 style="font-size:19px">${esc(a.name)}</h3><div class="small muted">${esc(schedText(a))} · ${a.permission === "draft_only" ? "Only prepares drafts" : "Asks before anything consequential"}</div></div>${a.active ? pill("scheduled") : `<span class="pill">Off</span>`}</div>
+        ${a.description ? `<p style="margin:10px 0 0">${esc(a.description)}</p>` : ""}<div class="small faint" style="margin-top:8px">${a.active ? "Next run " + esc(fmtFull(a.nextRun)) : "Not scheduled"}${a.lastRun ? " · last ran " + esc(rel(a.lastRun)) : ""}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">${a.active ? `<button class="btn sm" data-act="auoff" data-id="${a.id}">Pause</button>` : `<button class="btn sm primary" data-act="auon" data-id="${a.id}">Turn on</button>`}<button class="btn sm" data-act="aurun" data-id="${a.id}">Run now</button><button class="btn sm" data-act="auedit" data-id="${a.id}">${ic("edit")} Edit</button><button class="btn sm ghost" data-act="audel" data-id="${a.id}">Delete</button></div></div>`).join("")}</div>`
+      : emptyState("No routines yet", "Save something you repeat — a weekly plan, a monthly expense review — and Gogo will run it on schedule.", `<button class="btn primary" data-act="aunew">${ic("plus")} New routine</button>`)}`}</div>`;
+}
+
+/* ---------- ACTIVITY ---------- */
+function viewActivity() {
+  const f = S.actFilter; const cutoff = f.range === "all" ? 0 : now() - Number(f.range) * DAY;
+  const cats = [...new Set(S.activity.map(a => a.category))].sort();
+  const items = S.activity.filter(a => a.at >= cutoff && (f.status === "all" || a.status === f.status) && (f.cat === "all" || a.category === f.cat)).sort((a, b) => b.at - a.at);
+  const sts = ["completed","awaiting_approval","approved","rejected","blocked","failed","suggested","in_progress"];
+  return `<div class="view"><div class="page-h"><div><h1>Activity</h1><p>A record of everything Gogo has done for you, including what it couldn’t do.</p></div></div>
+    <div class="filters"><select class="input" data-act="afilter" data-k="status" aria-label="Filter by status"><option value="all">All statuses</option>${sts.map(s => `<option value="${s}" ${f.status === s ? "selected" : ""}>${esc(statusMeta[s][0])}</option>`).join("")}</select>
+      <select class="input" data-act="afilter" data-k="cat" aria-label="Filter by category"><option value="all">All categories</option>${cats.map(c => `<option ${f.cat === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
+      <select class="input" data-act="afilter" data-k="range" aria-label="Filter by date"><option value="7" ${f.range === "7" ? "selected" : ""}>Last 7 days</option><option value="30" ${f.range === "30" ? "selected" : ""}>Last 30 days</option><option value="all" ${f.range === "all" ? "selected" : ""}>All time</option></select></div>
+    <div class="card">${items.length ? `<div class="rows">${items.map(activityRow).join("")}</div>` : `<div class="empty-mini">Nothing matches these filters.</div>`}</div>
+    <p class="small faint">Status words mean exactly what they say: “Approved” means you said yes; it doesn’t mean anything was sent. “Blocked” means Gogo couldn’t carry it out, usually because no service is connected.</p></div>`;
+}
+
+/* ---------- SETTINGS ---------- */
+const CURRENCIES = [["USD","US dollar"],["ZAR","South African rand"],["ZiG","Zimbabwe Gold"],["BWP","Botswana pula"],["KES","Kenyan shilling"],["NGN","Nigerian naira"],["GHS","Ghanaian cedi"],["GBP","British pound"],["EUR","Euro"],["AED","UAE dirham"]];
+const COUNTRIES = ["Zimbabwe","South Africa","Botswana","Kenya","Nigeria","Ghana","Zambia","Namibia","Mozambique","Malawi","Tanzania","Uganda","Rwanda","Ethiopia","Egypt","United Kingdom","United States","United Arab Emirates","Other"];
+const TZS = ["Africa/Harare","Africa/Johannesburg","Africa/Gaborone","Africa/Lusaka","Africa/Maputo","Africa/Nairobi","Africa/Lagos","Africa/Accra","Africa/Cairo","Africa/Addis_Ababa","Africa/Kigali","Europe/London","Europe/Paris","Asia/Dubai","America/New_York"];
+function tog(on, attrs, disabled) { return `<button class="toggle ${on ? "on" : ""}" role="switch" aria-checked="${on}" ${attrs} ${disabled ? "disabled" : ""}></button>`; }
+function viewSettings() {
+  const p = P(); const t = S.setTab;
+  const tabs = [["account","Account"],["personal","Personalisation"],["services","Connected services"],["notif","Notifications"],["privacy","Privacy & data"],["appearance","Appearance"]];
+  const sel = (name, opts, cur) => `<select class="input" data-pref="${name}" id="pf-${name}">${opts.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}" ${cur === v ? "selected" : ""}>${esc(l)}</option>`; }).join("")}</select>`;
+  let body = "";
+  if (t === "account") body = `<h2>Account</h2><div class="setrow"><img class="avatar" style="width:52px;height:52px" src="${esc(S.me ? S.me.avatarUrl : "")}" alt=""><div class="grow"><b>${esc(S.me && S.me.name || "Your Claude account")}</b><small>You’re signed in with your Claude account. Your name, email, photo and password are managed there.</small></div></div>
+    <div class="setrow"><div class="grow"><b>Where your data lives</b><small>Conversations, tasks, projects and memories are stored privately for your account inside this app. Nobody else who opens this app can see them, including its publisher.</small></div></div>`;
+  if (t === "personal") body = `<h2>Personalisation</h2><p class="muted">Gogo uses these in every conversation.</p>
+    <div class="field"><label for="pf-preferredName">What should Gogo call you?</label><input class="input" id="pf-preferredName" data-pref="preferredName" value="${esc(p.preferredName)}" placeholder="${esc(S.me && S.me.name ? S.me.name.split(" ")[0] : "Your name")}"></div>
+    <div class="two"><div class="field"><label for="pf-tone">Communication tone</label>${sel("tone", [["warm","Warm and friendly"],["concise","Brief and to the point"],["formal","Formal"]], p.tone)}</div><div class="field"><label for="pf-language">Language</label>${sel("language", ["English","Shona","Ndebele","Zulu","Xhosa","Swahili","Yoruba","Igbo","Hausa","Twi","Setswana","French","Portuguese","Afrikaans"], p.language)}</div></div>
+    <div class="two"><div class="field"><label for="pf-country">Country</label>${sel("country", COUNTRIES, p.country)}</div><div class="field"><label for="pf-city">City</label><input class="input" id="pf-city" data-pref="city" value="${esc(p.city)}" placeholder="e.g. Harare"></div></div>
+    <div class="two"><div class="field"><label for="pf-timezone">Time zone</label>${sel("timezone", TZS.includes(p.timezone) ? TZS : [p.timezone, ...TZS], p.timezone)}</div><div class="field"><label for="pf-currency">Currency</label>${sel("currency", CURRENCIES.map(([c, n]) => [c, `${c} · ${n}`]), p.currency)}<span class="hint">Live exchange rates aren’t available here, so Gogo won’t convert between currencies.</span></div></div>
+    <div class="field"><label for="pf-dateFormat">Date format</label>${sel("dateFormat", [["day-first","12 December 2026"],["month-first","December 12, 2026"]], p.dateFormat)}</div>
+    <h3 style="font-size:19px;margin-top:22px">What Gogo remembers</h3><p class="small muted">Gogo notes lasting preferences you mention. Correct or delete anything here.</p>${memList()}`;
+  if (t === "services") body = `<h2>Connected services</h2><p class="muted">Gogo only uses services you’ve connected, and never pretends otherwise.</p>
+    <div class="banner">This version of Digital Gogo can’t connect to outside services yet. Until it can, Gogo won’t read your inbox or calendar, and anything it prepares to send, book or pay waits as a draft for you to complete yourself.</div>
+    ${["gmail","outlook","google_calendar","whatsapp","mobile_money","electricity"].map(k => { const v = SERVICES[k]; return `<div class="svc"><div class="logo">${esc(v.ico)}</div><div class="grow" style="flex:1"><b>${esc(v.name)}</b><div class="small muted">${esc(v.does)}</div></div><span class="pill">Not connected</span><button class="btn sm" data-act="connect" data-svc="${k}">Connect</button></div>`; }).join("")}`;
+  if (t === "notif") body = `<h2>Notifications</h2>
+    ${[["inApp","In-app notifications","The bell and pop-up messages."],["reminders","Task reminders","When a task’s reminder time arrives."],["approvals","Approval requests","When Gogo prepares something for you to approve."],["scheduled","Scheduled routines","When a routine is due to run."]].map(([k, l, d]) => `<div class="setrow"><div class="grow"><b>${l}</b><small>${d}</small></div>${tog(p.notif[k], `data-act="notif" data-k="${k}" aria-label="${l}"`, k !== "inApp" && !p.notif.inApp)}</div>`).join("")}
+    <div class="setrow"><div class="grow"><b>Email notifications</b><small>Not available: Digital Gogo can’t send email in this version.</small></div>${tog(false, 'aria-label="Email notifications"', true)}</div>
+    <p class="small faint">Reminders are checked while Digital Gogo is open. Anything missed while it was closed shows up when you return.</p>`;
+  if (t === "privacy") body = `<h2>Privacy & data</h2>
+    <div class="setrow"><div class="grow"><b>Connected account permissions</b><small>No services are connected, so Gogo has no access to any outside account.</small></div></div>
+    <div class="setrow"><div class="grow"><b>Memory</b><small>${(p.memories || []).length} things remembered. Review them under Personalisation.</small></div><button class="btn sm" data-act="settab" data-t="personal">Review</button></div>
+    <div class="setrow"><div class="grow"><b>Export your data</b><small>Download everything as a JSON file.</small></div><button class="btn sm" data-act="export" ${S.downloads ? "" : "disabled title='Downloads aren’t available in this view'"}>Export</button></div>
+    <div class="setrow"><div class="grow"><b>Delete all Gogo data</b><small>Permanently erases your conversations, tasks, projects, routines, activity and memories from Digital Gogo. Your Claude account isn’t affected.</small></div><button class="btn sm danger" data-act="wipe">Delete everything</button></div>`;
+  if (t === "appearance") body = `<h2>Appearance</h2><div class="setrow"><div class="grow"><b>Theme</b><small>System follows your device setting.</small></div><div class="seg" role="radiogroup" aria-label="Theme">${[["light","Light"],["dark","Dark"],["system","System"]].map(([v, l]) => `<button role="radio" aria-checked="${p.theme === v}" class="${p.theme === v ? "on" : ""}" data-act="theme" data-v="${v}">${l}</button>`).join("")}</div></div>`;
+  return `<div class="view"><div class="page-h"><h1>Settings</h1></div><div class="settings"><nav aria-label="Settings sections">${tabs.map(([k, l]) => `<button class="${t === k ? "on" : ""}" data-act="settab" data-t="${k}">${l}</button>`).join("")}</nav><div class="card" style="padding:24px">${body}</div></div></div>`;
+}
+function memList() {
+  const mem = P().memories || [];
+  return `${mem.length ? `<ul class="plist">${mem.map(m => `<li><div class="t"><b>${esc(m.text)}</b><small>${m.source === "confirmed" ? "Confirmed by you" : "Noted by Gogo"} · ${esc(fmtDay(m.at))}</small></div>${m.source !== "confirmed" ? `<button class="btn sm ghost" data-act="memok" data-id="${m.id}">Confirm</button>` : ""}<button class="icon-btn" data-act="memedit" data-id="${m.id}" aria-label="Edit">${ic("edit")}</button><button class="icon-btn" data-act="memdel" data-id="${m.id}" aria-label="Delete">${ic("trash")}</button></li>`).join("")}</ul>` : `<div class="empty-mini">Nothing yet.</div>`}
+    <form data-form="mem" style="display:flex;gap:6px;margin-top:8px"><input class="input" name="t" placeholder="Add something Gogo should know, e.g. I prefer morning meetings" aria-label="Add a memory"><button class="btn sm">Add</button></form>`;
+}
+/* ---------- shell ---------- */
+const NAV = [["home","Home","home"],["chat","Chat","chat"],["projects","Projects","proj"],["tasks","Tasks","tasks"],["activity","Activity","act"],["settings","Settings","set"]];
+function navOn(k) { const v = S.route.view; return v === k || (k === "projects" && v === "project"); }
+function clockHTML() {
+  const t = now(); const p = P();
+  const md = p.dateFormat === "month-first" ? fmtDate(t, { month: "short", day: "numeric" }) : fmtDate(t, { day: "numeric", month: "short" });
+  return `${esc(fmtDate(t, { weekday: "short" }))}<br>${esc(md)}<br>${esc(fmtDate(t, { hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase())}`;
+}
+function skyKind() {
+  const p = P(); const dark = p.theme === "dark" || (p.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  if (dark) return "night";
+  const h = +fmtDate(now(), { hour: "numeric", hourCycle: "h23" });
+  return h >= 5 && h < 8 ? "dawn" : h >= 8 && h < 17 ? "day" : "dusk";
+}
+function ensureSky() {
+  let sky = $("#sky");
+  if (!sky) {
+    sky = document.createElement("div"); sky.id = "sky"; sky.setAttribute("aria-hidden", "true");
+    const clouds = [[-10,8,60,26,0],[45,2,55,22,-20],[70,30,50,30,-40],[5,55,65,30,-10],[50,70,70,35,-55],[25,35,40,18,-30]];
+    sky.innerHTML = clouds.map(([x, y, w, h, d]) => `<div class="cl" style="left:${x}vw;top:${y}vh;width:${w}vw;height:${h}vh;animation-delay:${d}s"></div>`).join("");
+    document.body.prepend(sky);
+  }
+  const k = skyKind(); if (sky.dataset.sky !== k) sky.dataset.sky = k;
+}
+function render() {
+  const app = $("#app"); if (!app) return;
+  ensureSky();
+  if (!S.mem && !(S.loaded.profile || S.slow)) { app.innerHTML = `<div class="loading">${mark(40)}</div>`; return; }
+  const ae = document.activeElement; const focusId = ae && ae.id; const selS = ae && ae.selectionStart, selE = ae && ae.selectionEnd;
+  const th = $("#thread"); const atBottom = !th || sessVisible() === "full" || th.scrollHeight - th.scrollTop - th.clientHeight < 90; const prevTop = th ? th.scrollTop : 0;
+  const mainEl = $("main"); const mainTop = mainEl ? mainEl.scrollTop : 0;
+  const v = S.route.view;
+  const view = v === "chat" ? viewChat() : v === "projects" ? viewProjects() : v === "project" ? viewProject() : v === "tasks" ? viewTasks() : v === "activity" ? viewActivity() : v === "settings" ? viewSettings() : viewHome();
+  const pend = S.approvals.filter(a => a.state === "awaiting").length; const unread = S.notifications.filter(n => !n.read).length;
+  app.innerHTML = `
+  <header class="topbar">
+    <a class="round glass" href="#home" aria-label="Home${pend ? ", " + pend + " waiting for you" : ""}" title="Home">${ic("home")}${pend ? `<span style="position:absolute;top:3px;right:3px;width:10px;height:10px;border-radius:50%;background:var(--terra)"></span>` : ""}</a>
+    <nav class="tabs-top glass" aria-label="Main"><a href="#chat" class="${v === "chat" ? "on" : ""}">Chat</a><a href="#projects" class="${v === "projects" || v === "project" ? "on" : ""}">Projects</a></nav>
+    <div class="top-right"><button class="search-pill glass" data-act="search" data-pop aria-label="Search">${ic("search")}<span>Search</span></button>
+      <button class="avatar-btn" data-act="menu" data-pop aria-label="Account menu${unread ? ", " + unread + " unread notifications" : ""}"><img src="${esc(S.me ? S.me.avatarUrl : "")}" alt="">${unread ? `<span class="dot"></span>` : ""}</button></div>
+  </header>
+  ${v === "chat" ? `<div class="clock" id="clock" aria-hidden="true">${clockHTML()}</div>` : ""}
+  <main id="main">${view}</main>`;
+  const m2 = $("main"); m2.style.overflow = v === "chat" ? "hidden" : "auto"; m2.scrollTop = v === "chat" ? 0 : mainTop;
+  document.querySelectorAll(".composer textarea").forEach(autosize);
+  const th2 = $("#thread");
+  if (th2) { th2.scrollTop = atBottom ? th2.scrollHeight : prevTop; th2.onscroll = () => { const j = $(".jump"); if (j) j.classList.toggle("show", th2.scrollHeight - th2.scrollTop - th2.clientHeight > 240); }; }
+  if (focusId) { const el = document.getElementById(focusId); if (el) { el.focus(); try { if (selS != null) el.setSelectionRange(selS, selE); } catch {} } }
+  paintSession(); syncSessLayout();
+}
+setInterval(() => { const c = $("#clock"); if (c) c.innerHTML = clockHTML(); ensureSky(); }, 15000);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => schedule());
+
+/* connecting services: honest sign-in step */
+function openConnect(svcKey, fromChat) {
+  const svc = SERVICES[svcKey] || SERVICES.other;
+  logActivity({ kind: "connection", title: `Tried to connect ${svc.name}`, status: "blocked", category: "Connections", outcome: "Connecting accounts isn’t available in this version" });
+  openModal(`<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><span class="svc-ico big">${esc(svc.ico)}</span><h2 style="margin:0">Connect ${esc(svc.name)}</h2></div>
+    <p class="muted" style="margin-top:0">${esc(svc.does)}</p>
+    <div class="card" style="padding:14px 16px;margin:12px 0"><b style="font-size:14px">Gogo would ask for permission to:</b><ul class="perm">${svc.perms.map(p => `<li>${ic("check", 'width="14" height="14"')}${esc(p)}</li>`).join("")}</ul><div class="small faint">You could disconnect at any time in Settings.</div></div>
+    <div class="note bad">Connecting accounts isn’t available in this version of Digital Gogo, so nothing will be linked and Gogo can’t sign in for you.${fromChat ? " Gogo can still write the draft for you to approve and send yourself." : ""}</div>
+    <div class="acts"><button type="button" class="btn ghost" data-act="mclose">${fromChat ? "Cancel" : "Close"}</button>${fromChat ? `<button type="button" class="btn primary" data-act="connectgo" data-svc="${esc(svcKey)}">Continue with a draft</button>` : ""}</div>`, async () => {});
+}
+function continueWithout(svcKey) {
+  const svc = SERVICES[svcKey] || SERVICES.other; const c = currentConv(); if (!c) return;
+  if (S.run) { toast("Gogo is still working on your last request."); return; }
+  const key = "conv-" + c.id; S.drafts[key] = `Continue without connecting ${svc.name}. Write it for me and I’ll send it myself.`;
+  sendFrom(key, null);
+}
+
+/* search & account menu */
+function searchResults(q) {
+  q = q.trim().toLowerCase(); const out = [];
+  const convs = S.conversations.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  if (!q) {
+    return `<a class="sres" href="#chat-new">${ic("plus")}<div class="grow"><b>New conversation</b></div></a><h6>Recent conversations</h6>` +
+      (convs.slice(0, 8).map(c => `<div class="sres"><a href="#chat-${c.id}" style="display:contents;color:inherit;text-decoration:none">${ic("chat")}<div class="grow"><b>${esc(c.title)}</b><small>${c.projectId && get("projects", c.projectId) ? esc(get("projects", c.projectId).name) + " · " : ""}${esc(rel(c.updatedAt))}</small></div></a><button class="icon-btn" data-act="convrename" data-id="${c.id}" aria-label="Rename">${ic("edit")}</button><button class="icon-btn" data-act="convdel" data-id="${c.id}" aria-label="Delete">${ic("trash")}</button></div>`).join("") || `<div class="empty-mini" style="padding:6px 10px">No conversations yet.</div>`);
+  }
+  convs.forEach(c => { const hit = c.title.toLowerCase().includes(q) ? c.title : (c.messages.find(m => (m.text || "").toLowerCase().includes(q)) || {}).text; if (hit) out.push(`<a class="sres" href="#chat-${c.id}">${ic("chat")}<div class="grow"><b>${esc(c.title)}</b><small>${esc(trunc(hit, 90))}</small></div></a>`); });
+  S.tasks.filter(t => (t.title + " " + (t.description || "")).toLowerCase().includes(q)).slice(0, 8).forEach(t => out.push(`<button class="sres" style="width:100%;text-align:left" data-act="taskedit" data-id="${t.id}">${ic("tasks")}<div class="grow"><b>${esc(t.title)}</b><small>${t.status === "done" ? "Done" : t.due ? esc(rel(t.due)) : "Task"}</small></div></button>`));
+  S.projects.filter(p => (p.name + " " + (p.purpose || "")).toLowerCase().includes(q)).forEach(p => out.push(`<a class="sres" href="#project-${p.id}">${ic("proj")}<div class="grow"><b>${esc(p.name)}</b><small>Project</small></div></a>`));
+  return out.length ? out.slice(0, 20).join("") : `<div class="empty-mini" style="padding:8px 10px">Nothing matches “${esc(q)}”.</div>`;
+}
+function openSearch() {
+  $("#pop-root").innerHTML = `<div class="pop search-pop" role="dialog" aria-label="Search"><label class="sr" for="search-q">Search conversations, tasks and projects</label><input id="search-q" placeholder="Search conversations, tasks and projects" autocomplete="off"><div id="search-res" style="margin-top:8px">${searchResults("")}</div></div>`;
+  $("#search-q").focus();
+}
+function openMenu(btn) {
+  const r = btn.getBoundingClientRect(); const unread = S.notifications.filter(n => !n.read).length;
+  const name = S.me && S.me.name || displayName() || "You";
+  $("#pop-root").innerHTML = `<div class="pop" style="top:${r.bottom + 8}px;right:${Math.max(10, innerWidth - r.right)}px;width:260px" role="menu">
+    <div style="padding:8px 12px 10px"><b>${esc(name)}</b></div>
+    <a class="menu-i" href="#home">${ic("home")} Home</a>
+    <a class="menu-i" href="#tasks">${ic("tasks")} Tasks & routines</a>
+    <a class="menu-i" href="#activity">${ic("act")} Activity</a>
+    <button class="menu-i" data-act="bell" data-pop>${ic("bell")} Notifications${unread ? `<span class="pill bad" style="margin-left:auto">${unread}</span>` : ""}</button>
+    <a class="menu-i" href="#settings">${ic("set")} Settings</a></div>`;
+}
+
+/* ---------- modals ---------- */
+let modalSubmit = null;
+function openModal(html, onSubmit) {
+  modalSubmit = onSubmit;
+  $("#modal-root").innerHTML = `<div class="overlay" data-act="mclose-bg"><div class="modal" role="dialog" aria-modal="true"><form data-form="modal">${html}</form></div></div>`;
+  const f = $("#modal-root input, #modal-root textarea, #modal-root select"); if (f) f.focus();
+}
+function closeModal() { $("#modal-root").innerHTML = ""; modalSubmit = null; }
+const mActs = (primary, danger) => `<div class="acts"><button type="button" class="btn ghost" data-act="mclose">Cancel</button><button class="btn ${danger ? "danger" : "primary"}">${esc(primary)}</button></div>`;
+function taskModal(t, projId) {
+  const n = !t; t = t || { title: "", description: "", due: null, priority: "medium", category: "General", recurrence: "none", remindBefore: null, projectId: projId || null };
+  openModal(`<h2>${n ? "New task" : "Edit task"}</h2>
+    <div class="field"><label for="m-title">Task</label><input class="input" id="m-title" name="title" required value="${esc(t.title)}"></div>
+    <div class="field"><label for="m-desc">Details</label><textarea class="input" id="m-desc" name="description">${esc(t.description)}</textarea></div>
+    <div class="two"><div class="field"><label for="m-due">Due</label><input class="input" type="datetime-local" id="m-due" name="due" value="${toLocalInput(t.due)}"></div>
+    <div class="field"><label for="m-rem">Reminder</label><select class="input" id="m-rem" name="remind">${[["","No reminder"],["0","At due time"],["15","15 minutes before"],["60","1 hour before"],["1440","1 day before"],["4320","3 days before"]].map(([v, l]) => `<option value="${v}" ${String(t.remindBefore ?? "") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
+    <div class="two"><div class="field"><label for="m-pri">Priority</label><select class="input" id="m-pri" name="priority">${["low","medium","high"].map(v => `<option ${t.priority === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+    <div class="field"><label for="m-cat">Category</label><select class="input" id="m-cat" name="category">${CATEGORIES.map(v => `<option ${t.category === v ? "selected" : ""}>${v}</option>`).join("")}</select></div></div>
+    <div class="two"><div class="field"><label for="m-rec">Repeats</label><select class="input" id="m-rec" name="recurrence">${[["none","Doesn’t repeat"],["daily","Every day"],["weekly","Every week"],["monthly","Every month"]].map(([v, l]) => `<option value="${v}" ${t.recurrence === v ? "selected" : ""}>${l}</option>`).join("")}</select><span class="hint">Repeating tasks need a due date.</span></div>
+    <div class="field"><label for="m-proj">Project</label><select class="input" id="m-proj" name="projectId"><option value="">None</option>${S.projects.filter(p => !p.archived).map(p => `<option value="${p.id}" ${t.projectId === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></div></div>
+    ${!n ? `<button type="button" class="btn sm danger" data-act="taskdel" data-id="${t.id}">Delete task</button>` : ""}${mActs(n ? "Add task" : "Save changes")}`,
+  async fd => {
+    const due = parseWhen(fd.get("due")); const rec = due ? fd.get("recurrence") : "none";
+    const c = Object.assign(clone(t), { id: t.id || nid("t"), title: fd.get("title").trim(), description: fd.get("description").trim(), due, priority: fd.get("priority"), category: fd.get("category"), recurrence: rec,
+      remindBefore: due && fd.get("remind") !== "" ? Number(fd.get("remind")) : null, projectId: fd.get("projectId") || null, status: t.status || "open", source: t.source || "You" });
+    if (!c.title) return false;
+    if (!n && c.due !== t.due) c.remindedAt = null;
+    await save("tasks", c);
+    if (n) await logActivity({ kind: "task", title: "Task added: " + c.title, status: "completed", category: c.category, taskId: c.id, outcome: due ? "Due " + fmtFull(due) : "No due date" });
+    toast(n ? "Task added" : "Changes saved");
+  });
+}
+function projectModal(p) {
+  const n = !p; p = p || { name: "", purpose: "", nextStep: "" };
+  openModal(`<h2>${n ? "New project" : "Edit project"}</h2>
+    <div class="field"><label for="m-pn">Name</label><input class="input" id="m-pn" name="name" required value="${esc(p.name)}" placeholder="e.g. Family trip to Mozambique"></div>
+    <div class="field"><label for="m-pp">Purpose</label><textarea class="input" id="m-pp" name="purpose" placeholder="What is this project for?">${esc(p.purpose)}</textarea></div>
+    <div class="field"><label for="m-ns">Next step</label><input class="input" id="m-ns" name="next" value="${esc(p.nextStep)}"></div>${mActs(n ? "Create project" : "Save changes")}`,
+  async fd => {
+    const name = fd.get("name").trim(); if (!name) return false;
+    if (n) { const pr = await createProject(name, fd.get("purpose").trim(), fd.get("next").trim()); go("project", pr.id); }
+    else { await save("projects", Object.assign(clone(p), { name, purpose: fd.get("purpose").trim(), nextStep: fd.get("next").trim() })); toast("Changes saved"); }
+  });
+}
+function autoModal(a) {
+  const n = !a; a = a || { name: "", description: "", instructions: "", frequency: "weekly", dow: 1, dom: 1, time: "08:00", permission: "ask_first" };
+  openModal(`<h2>${n ? "New routine" : "Edit routine"}</h2>
+    <div class="field"><label for="m-an">Name</label><input class="input" id="m-an" name="name" required value="${esc(a.name)}" placeholder="e.g. Weekly planning"></div>
+    <div class="field"><label for="m-ad">Description</label><input class="input" id="m-ad" name="description" value="${esc(a.description)}"></div>
+    <div class="field"><label for="m-ai">What Gogo does each time</label><textarea class="input" id="m-ai" name="instructions" required placeholder="Review my open tasks and bills for the week ahead and suggest a plan.">${esc(a.instructions)}</textarea></div>
+    <div class="two"><div class="field"><label for="m-af">How often</label><select class="input" id="m-af" name="frequency">${["daily","weekly","monthly"].map(v => `<option ${a.frequency === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+    <div class="field"><label for="m-at">Time</label><input class="input" type="time" id="m-at" name="time" value="${esc(a.time)}"></div></div>
+    <div class="two"><div class="field"><label for="m-aw">Day of week (weekly)</label><select class="input" id="m-aw" name="dow">${DOW.map((d, i) => `<option value="${i}" ${a.dow === i ? "selected" : ""}>${d}</option>`).join("")}</select></div>
+    <div class="field"><label for="m-am">Day of month (monthly)</label><input class="input" type="number" min="1" max="28" id="m-am" name="dom" value="${a.dom}"></div></div>
+    <div class="field"><label for="m-ap">Permission</label><select class="input" id="m-ap" name="permission"><option value="ask_first" ${a.permission === "ask_first" ? "selected" : ""}>Ask me before anything consequential</option><option value="draft_only" ${a.permission === "draft_only" ? "selected" : ""}>Only prepare drafts</option></select></div>
+    <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" name="confirm" ${a.active ? "checked" : ""} style="margin-top:4px"> <span>Turn this routine on now. It will repeat on this schedule until you pause it.</span></label>
+    ${mActs(n ? "Save routine" : "Save changes")}`,
+  async fd => {
+    const c = Object.assign(clone(a), { id: a.id || nid("au"), name: fd.get("name").trim(), description: fd.get("description").trim(), instructions: fd.get("instructions").trim(), frequency: fd.get("frequency"), time: fd.get("time") || "08:00", dow: Number(fd.get("dow")), dom: Math.min(28, Math.max(1, Number(fd.get("dom")) || 1)), permission: fd.get("permission") });
+    if (!c.name || !c.instructions) return false;
+    const on = !!fd.get("confirm"); c.active = on; if (on) c.confirmed = true; c.nextRun = computeNext(c); c.dueNoted = null;
+    await save("automations", c);
+    await logActivity({ kind: "automation", title: (n ? "Routine saved: " : "Routine updated: ") + c.name, status: on ? "scheduled" : "suggested", outcome: on ? "Next run " + fmtFull(c.nextRun) : "Off" });
+    toast(on ? "Routine is on" : "Routine saved (off)");
+  });
+}
+function confirmModal(title, body, label, fn) { openModal(`<h2>${esc(title)}</h2><p class="muted">${esc(body)}</p>${mActs(label, true)}`, async () => { await fn(); }); }
+function openOnboarding() {
+  const p = P(); const guess = S.me && S.me.name ? S.me.name.split(" ")[0] : "";
+  openModal(`<div style="display:flex;gap:12px;align-items:center;margin-bottom:6px">${mark(36)}<h2 style="margin:0">Welcome to Digital Gogo</h2></div>
+    <p class="muted">A few details so Gogo can be useful from the start. You can change these any time in Settings.</p>
+    <div class="field"><label for="o-n">What should Gogo call you?</label><input class="input" id="o-n" name="name" value="${esc(guess)}"></div>
+    <div class="two"><div class="field"><label for="o-c">Country</label><select class="input" id="o-c" name="country">${COUNTRIES.map(c => `<option ${p.country === c ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+    <div class="field"><label for="o-city">City</label><input class="input" id="o-city" name="city" placeholder="e.g. Bulawayo"></div></div>
+    <div class="two"><div class="field"><label for="o-cur">Currency</label><select class="input" id="o-cur" name="currency">${CURRENCIES.map(([c, n]) => `<option value="${c}" ${p.currency === c ? "selected" : ""}>${c} · ${n}</option>`).join("")}</select></div>
+    <div class="field"><label for="o-tz">Time zone</label><select class="input" id="o-tz" name="tz">${(TZS.includes(p.timezone) ? TZS : [p.timezone, ...TZS]).map(z => `<option ${p.timezone === z ? "selected" : ""}>${z}</option>`).join("")}</select></div></div>
+    <div class="acts"><button class="btn primary">Get started</button></div>`,
+  async fd => { await saveProfile({ preferredName: fd.get("name").trim(), country: fd.get("country"), city: fd.get("city").trim(), currency: fd.get("currency"), timezone: fd.get("tz"), onboarded: true }); });
+}
+
+/* ---------- notifications popover ---------- */
+function closePop() { $("#pop-root").innerHTML = ""; }
+function openBell(btn) {
+  const r = btn.getBoundingClientRect(); const ns = S.notifications.slice().sort((a, b) => b.at - a.at).slice(0, 30);
+  const right = Math.max(12, innerWidth - r.right);
+  $("#pop-root").innerHTML = `<div class="pop" style="top:${r.bottom + 6}px;right:${right}px" role="dialog" aria-label="Notifications"><div style="display:flex;align-items:center;padding:6px 10px"><b style="flex:1">Notifications</b>${ns.some(n => !n.read) ? `<button class="btn ghost sm" data-act="readall">Mark all read</button>` : ""}</div>
+    ${ns.length ? ns.map(n => `<button class="ni ${n.read ? "" : "unread"}" data-act="nopen" data-id="${n.id}"><b>${esc(n.title)}</b>${n.body ? `<div class="small muted">${esc(n.body)}</div>` : ""}<div class="small faint">${esc(rel(n.at))}</div></button>`).join("") : `<div class="empty-mini" style="padding:10px">No notifications yet.</div>`}</div>`;
+}
+
+/* ---------- events ---------- */
+const filePicker = Object.assign(document.createElement("input"), { type: "file", multiple: true }); filePicker.style.display = "none"; document.body.append(filePicker);
+let pickFor = null;
+filePicker.addEventListener("change", async () => {
+  const files = [...filePicker.files]; filePicker.value = ""; if (!pickFor) return;
+  if (pickFor.kind === "att") { const k = pickFor.key; S.atts[k] = S.atts[k] || []; for (const f of files.slice(0, 5)) { if (f.size > 20e6) { toast(`${f.name} is over 20 MB.`); continue; } S.atts[k].push(await readFileAtt(f)); } render(); }
+  if (pickFor.kind === "proj") await uploadProjectFiles(pickFor.id, files);
+});
+async function uploadProjectFiles(pid, files) {
+  for (const f of files) {
+    if (f.size > 20e6) { toast(`${f.name} is over 20 MB.`); continue; }
+    const rec = { id: nid("f"), name: f.name, size: f.size, type: f.type, at: now() };
+    if (/^text\//.test(f.type) || /\.(md|txt|csv|json|tsv)$/i.test(f.name)) { try { rec.excerpt = (await f.text()).slice(0, 8000); } catch {} }
+    if (S.assets) { try { const up = await S.assets.upload(f); rec.assetId = up.id; rec.url = "/_blob/" + up.id; } catch (e) { toast(`Couldn’t store ${f.name}. ${rec.excerpt ? "Its text was kept for Gogo." : ""}`); if (!rec.excerpt) continue; } }
+    else if (!rec.excerpt) { toast(`${f.name} can’t be stored in this view.`); continue; }
+    const p = clone(get("projects", pid)); if (!p) return; (p.files = p.files || []).push(rec); await save("projects", p);
+    await logActivity({ kind: "file", title: `File added to ${p.name}: ${f.name}`, status: "completed", category: "Projects", projectId: p.id, outcome: rec.excerpt ? "Gogo can read it" : "Stored" });
+  }
+}
+async function exportData() {
+  const data = { exportedAt: new Date().toISOString(), profile: P() }; COLS.forEach(c => data[c] = S[c]);
+  try { await S.downloads.save({ filename: `digital-gogo-${new Date().toISOString().slice(0, 10)}.json`, data: JSON.stringify(data, null, 2) }); }
+  catch (e) { if (e && e.code !== "declined" && e.code !== "cancelled") toast("The export couldn’t be saved here. Try in a browser on a computer."); }
+}
+async function wipeAll() {
+  for (const c of COLS) for (const x of S[c].slice()) await remove(c, x.id);
+  await saveProfile({ memories: [], onboarded: true });
+  await logActivity({ kind: "privacy", title: "All Gogo data deleted", status: "completed", category: "Privacy", outcome: "Conversations, tasks, projects, routines and memories erased" });
+  toast("Your Gogo data has been deleted."); go("home");
+}
+async function copyText(t) { try { await navigator.clipboard.writeText(t); toast("Copied"); } catch { toast("Couldn’t copy. Select the text and copy it manually."); } }
+
+document.addEventListener("click", async e => {
+  if ($("#pop-root").firstChild && !e.target.closest(".pop") && !e.target.closest("[data-pop]")) closePop();
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const act = el.dataset.act, id = el.dataset.id;
+  if (el.tagName === "SELECT") return;
+  const tk = id && get("tasks", id);
+  switch (act) {
+    case "mclose": closeModal(); break;
+    case "mclose-bg": if (e.target === el && P().onboarded) closeModal(); break;
+    case "collapse": saveProfile({ sideCollapsed: !P().sideCollapsed }); break;
+    case "send": sendFrom(el.dataset.key, el.dataset.key.startsWith("proj-") ? el.dataset.key.slice(5) : null); break;
+    case "stop": if (S.run) S.run.ctl.abort(); break;
+    case "attach": pickFor = { kind: "att", key: el.dataset.key }; filePicker.accept = el.dataset.accept; filePicker.click(); break;
+    case "unattach": S.atts[el.dataset.key] = (S.atts[el.dataset.key] || []).filter(a => a.id !== id); render(); break;
+    case "mic":
+      if (S.listening) S.dict.stop().catch(() => {});
+      else S.dict.start().catch(err => { if (err && err.code === "not_granted") { S.dict = null; toast("Microphone access was declined. You can keep typing."); render(); } else if (err && err.code !== "stopped") toast("Dictation isn’t available right now."); });
+      break;
+    case "suggest": { const cc = currentConv(); const k = S.route.view === "chat" ? (cc ? "conv-" + cc.id : "chat-new") : "home"; S.drafts[k] = el.dataset.q + " "; render(); const ta = document.getElementById("ta-" + k); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } break; }
+    case "askabout": S.drafts["chat-new"] = el.dataset.q; go("chat", "new"); setTimeout(() => { const ta = $("#ta-chat-new"); if (ta) ta.focus(); }, 50); break;
+    case "pask": S.drafts.home = PANELS[id].ask; render(); { const ta = $("#ta-home"); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ta.scrollIntoView({ block: "center", behavior: "smooth" }); } } break;
+    case "goto": go(...el.dataset.h.split("-")); break;
+    case "hide": S.hidden.add(el.dataset.k); render(); break;
+    case "customize": S.customizing = !S.customizing; render(); break;
+    case "pmove": { const ps = P().panels.slice(); const i = ps.indexOf(id), j = i + Number(el.dataset.d); if (j < 0 || j >= ps.length) break; [ps[i], ps[j]] = [ps[j], ps[i]]; saveProfile({ panels: ps }); break; }
+    case "premove": saveProfile({ panels: P().panels.filter(x => x !== id) }); break;
+    case "done": if (tk) { await completeTask(tk); toast(tk.recurrence !== "none" && tk.due ? "Done. Next one scheduled." : "Marked as done"); } break;
+    case "undone": if (tk) reopenTask(tk); break;
+    case "snooze": if (tk) snoozeTask(tk, 1); break;
+    case "remind": if (tk) { const c = clone(tk); c.remindBefore = 1440; c.remindedAt = null; await save("tasks", c); toast("Reminder set for a day before"); } break;
+    case "onetime": if (tk) { const c = clone(tk); c.recurrence = "none"; await save("tasks", c); toast("Now a one-time task"); } break;
+    case "taskedit": if (tk) taskModal(tk); break;
+    case "tasknew": taskModal(null, el.dataset.proj); break;
+    case "taskdel": if (tk) confirmModal("Delete this task?", `“${tk.title}” will be removed.`, "Delete task", async () => { await remove("tasks", tk.id); toast("Task deleted"); }); break;
+    case "apedit": S.open.has("apedit" + id) ? S.open.delete("apedit" + id) : S.open.add("apedit" + id); render(); break;
+    case "apsave": { const a = clone(get("approvals", id)); a.subject = $("#apsub-" + id).value; a.recipient = $("#aprec-" + id).value; a.body = $("#apbody-" + id).value; S.open.delete("apedit" + id); await save("approvals", a); toast("Draft updated"); break; }
+    case "apdecide": { const a = get("approvals", id); if (a && a.state === "awaiting") await decideApproval(a, el.dataset.d); break; }
+    case "copy": { const a = get("approvals", id); if (a) copyText((a.subject ? "Subject: " + a.subject + "\n\n" : "") + a.body); break; }
+    case "cardcopy": { const conv = currentConv(); const m = conv && conv.messages.find(x => x.id === el.dataset.m); if (m) copyText(plainCards(m.text)); break; }
+    case "addall": { let items = []; try { items = JSON.parse(el.dataset.items); } catch {} const conv = currentConv();
+      for (const t of items) await save("tasks", { id: nid("t"), title: String(t).slice(0, 200), description: "", due: null, priority: "medium", category: "General", recurrence: "none", remindBefore: null, status: "open", projectId: conv && conv.projectId || null, convId: conv && conv.id, source: "Gogo" });
+      await logActivity({ kind: "task", title: `${items.length} tasks added from a checklist`, status: "completed", convId: conv && conv.id, outcome: "Added to your tasks" });
+      el.disabled = true; el.textContent = "Added to your tasks"; toast(`${items.length} tasks added`); break; }
+    case "auon": { const a = clone(get("automations", id)); if (!a) break; a.active = true; a.confirmed = true; a.nextRun = computeNext(a); a.dueNoted = null; await save("automations", a); await logActivity({ kind: "automation", title: "Routine turned on: " + a.name, status: "scheduled", convId: a.convId, outcome: "Next run " + fmtFull(a.nextRun) }); toast("Routine is on"); break; }
+    case "auoff": { const a = clone(get("automations", id)); if (!a) break; a.active = false; await save("automations", a); await logActivity({ kind: "automation", title: "Routine paused: " + a.name, status: "completed", outcome: "Paused" }); toast("Routine paused"); break; }
+    case "auskip": { const a = clone(get("automations", id)); if (!a) break; a.nextRun = computeNext(a, now() + 60e3); a.dueNoted = null; await save("automations", a); toast("Skipped. Next run " + fmtFull(a.nextRun)); break; }
+    case "aurun": { const a = get("automations", id); if (a) { if (S.run) toast("Gogo is still working on your last request."); else runAutomation(a); } break; }
+    case "auedit": { const a = get("automations", id); if (a) autoModal(a); break; }
+    case "aunew": autoModal(null); break;
+    case "audel": { const a = get("automations", id); if (a) confirmModal("Delete this routine?", `“${a.name}” won’t run again.`, "Delete routine", async () => { await remove("automations", id); toast("Routine deleted"); }); break; }
+    case "chatlist": S.chatList = !S.chatList; render(); break;
+    case "convrename": { const c = get("conversations", id); if (c) openModal(`<h2>Rename conversation</h2><div class="field"><label for="m-ct">Title</label><input class="input" id="m-ct" name="t" value="${esc(c.title)}" required></div>${mActs("Save")}`, async fd => { const t = fd.get("t").trim(); if (!t) return false; await save("conversations", Object.assign(clone(c), { title: t })); }); break; }
+    case "convdel": { const c = get("conversations", id); if (c) confirmModal("Delete this conversation?", "Its messages will be erased. Tasks, approvals and activity it created are kept.", "Delete conversation", async () => { await remove("conversations", id); closePop(); go("chat"); toast("Conversation deleted"); }); break; }
+    case "projnew": projectModal(null); break;
+    case "projedit": projectModal(get("projects", id)); break;
+    case "projarch": { const p = clone(get("projects", id)); p.archived = !p.archived; await save("projects", p); toast(p.archived ? "Project archived" : "Project restored"); break; }
+    case "projdel": { const p = get("projects", id); if (p) confirmModal("Delete this project?", `“${p.name}”, its files, milestones and decisions will be deleted. Its conversations and tasks are kept but unlinked.`, "Delete project", async () => {
+      for (const c of S.conversations.filter(c => c.projectId === id)) await save("conversations", Object.assign(clone(c), { projectId: null }));
+      for (const t of S.tasks.filter(t => t.projectId === id)) await save("tasks", Object.assign(clone(t), { projectId: null }));
+      if (S.assets) for (const f of p.files || []) if (f.assetId) await S.assets.delete(f.assetId).catch(() => {});
+      await remove("projects", id); await logActivity({ kind: "project", title: "Project deleted: " + p.name, status: "completed", category: "Projects" }); go("projects"); }); break; }
+    case "ptab": S.projTab = el.dataset.t; render(); break;
+    case "projfile": pickFor = { kind: "proj", id }; filePicker.accept = ""; filePicker.click(); break;
+    case "projfiledel": { const p = clone(get("projects", id)); const f = (p.files || []).find(x => x.id === el.dataset.f); if (!f) break; confirmModal("Remove this file?", `“${f.name}” will be deleted from the project.`, "Remove file", async () => { if (f.assetId && S.assets) await S.assets.delete(f.assetId).catch(() => {}); p.files = p.files.filter(x => x.id !== f.id); await save("projects", p); }); break; }
+    case "msdone": { const p = clone(get("projects", id)); const m = p.milestones.find(x => x.id === el.dataset.m); if (m) { m.done = !m.done; await save("projects", p); } break; }
+    case "msdel": { const p = clone(get("projects", id)); p.milestones = p.milestones.filter(x => x.id !== el.dataset.m); await save("projects", p); break; }
+    case "decdel": { const p = clone(get("projects", id)); p.decisions = p.decisions.filter(x => x.id !== el.dataset.d); await save("projects", p); break; }
+    case "ttab": S.taskTab = el.dataset.t; render(); break;
+    case "tfilter": S.taskFilter = el.dataset.f; render(); break;
+    case "settab": S.setTab = el.dataset.t; if (S.route.view !== "settings") go("settings"); else render(); break;
+    case "theme": saveProfile({ theme: el.dataset.v }); break;
+    case "notif": { const n = Object.assign({}, P().notif); n[el.dataset.k] = !n[el.dataset.k]; saveProfile({ notif: n }); break; }
+    case "memdel": saveProfile({ memories: (P().memories || []).filter(m => m.id !== id) }); break;
+    case "memok": saveProfile({ memories: (P().memories || []).map(m => m.id === id ? Object.assign({}, m, { source: "confirmed" }) : m) }); break;
+    case "memedit": { const m = (P().memories || []).find(x => x.id === id); if (m) openModal(`<h2>Edit memory</h2><div class="field"><label for="m-mt">What Gogo remembers</label><textarea class="input" id="m-mt" name="t">${esc(m.text)}</textarea></div>${mActs("Save")}`, async fd => { const t = fd.get("t").trim(); if (!t) return false; await saveProfile({ memories: P().memories.map(x => x.id === id ? Object.assign({}, x, { text: t, source: "confirmed" }) : x) }); }); break; }
+    case "export": exportData(); break;
+    case "wipe": openModal(`<h2>Delete all Gogo data?</h2><p class="muted">This permanently erases your conversations, tasks, projects, routines, activity and memories. It can’t be undone.</p><div class="field"><label for="m-wipe">Type DELETE to confirm</label><input class="input" id="m-wipe" name="t" autocomplete="off"></div>${mActs("Delete everything", true)}`, async fd => { if (fd.get("t").trim() !== "DELETE") { toast("Type DELETE to confirm."); return false; } await wipeAll(); }); break;
+    case "bell": openBell($(".avatar-btn") || el); break;
+    case "search": $(".search-pop") ? closePop() : openSearch(); break;
+    case "menu": $("#pop-root").firstChild ? closePop() : openMenu(el); break;
+    case "jump": { const th = $("#thread"); if (th) th.scrollTo({ top: th.scrollHeight, behavior: "smooth" }); break; }
+    case "sessplan": if (S.sess) { S.sess.plan = !S.sess.plan; paintSession(); } break;
+    case "sessmin": if (S.sess) { S.sess.min = true; S.sess.plan = false; paintSession(); syncSessLayout(); } break;
+    case "sessmax": if (S.sess) { S.sess.min = false; paintSession(); syncSessLayout(true); } break;
+    case "sessclose": S.sess = null; paintSession(); syncSessLayout(); break;
+    case "sessopen": reopenSession(el.dataset.sid, el.dataset.m); break;
+    case "sessreview": e.preventDefault(); if (S.sess) { S.sess.min = true; S.sess.plan = false; paintSession(); syncSessLayout(); } setTimeout(() => { const cards = document.querySelectorAll(".rc.ap-card"); const c = cards[cards.length - 1]; if (c) c.scrollIntoView({ block: "center", behavior: "smooth" }); }, 120); break;
+    case "connect": openConnect(el.dataset.svc, !!el.dataset.chat); break;
+    case "connectskip": continueWithout(el.dataset.svc); break;
+    case "connectgo": closeModal(); continueWithout(el.dataset.svc); break;
+    case "readall": for (const n of S.notifications.filter(n => !n.read)) await save("notifications", Object.assign(clone(n), { read: true })); closePop(); break;
+    case "nopen": { const n = get("notifications", id); closePop(); if (n) { if (!n.read) save("notifications", Object.assign(clone(n), { read: true })); if (n.link) go(...n.link.split("-")); } break; }
+  }
+});
+function plainCards(text) {
+  return text.replace(/```gogo\s*\n?([\s\S]*?)```/g, (_, j) => { try { const c = JSON.parse(j);
+    if (c.type === "itinerary") return c.title + "\n" + (c.days || []).map(d => d.label + "\n" + (d.items || []).map(i => `  ${i.time || ""} ${i.text || ""}`).join("\n")).join("\n");
+    return ""; } catch { return ""; } }).trim();
+}
+document.addEventListener("click", e => { const sm = e.target.closest("details.run > summary"); if (!sm) return; e.preventDefault(); const d = sm.parentElement; d.open = !d.open; S.runOpen[d.dataset.k] = d.open; }, true);
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.matches(".composer textarea")) { S.drafts[t.dataset.key] = t.value; autosize(t); syncSend(t); }
+  if (t.id === "search-q") { const r = $("#search-res"); if (r) r.innerHTML = searchResults(t.value); }
+});
+const prefTimers = {};
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.pref) { const k = t.dataset.pref; clearTimeout(prefTimers[k]); saveProfile({ [k]: t.value.trim ? t.value.trim() : t.value }); }
+  if (t.dataset.act === "pcount") saveProfile({ panelOpts: Object.assign({}, P().panelOpts, { [t.dataset.id]: { count: Number(t.value) } }) });
+  if (t.dataset.act === "padd" && t.value) saveProfile({ panels: P().panels.concat(t.value) });
+  if (t.dataset.act === "afilter") { S.actFilter[t.dataset.k] = t.value; render(); }
+  if (t.dataset.act === "projstatus") { const p = clone(get("projects", t.dataset.id)); p.status = t.value; save("projects", p); }
+});
+document.addEventListener("keydown", e => {
+  const t = e.target;
+  if (t.matches && t.matches(".composer textarea") && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); const k = t.dataset.key; sendFrom(k, k.startsWith("proj-") ? k.slice(5) : null); }
+  if (e.key === "Escape") { if ($("#modal-root").firstChild && P().onboarded) closeModal(); closePop(); }
+});
+document.addEventListener("submit", async e => {
+  e.preventDefault(); const f = e.target; const fd = new FormData(f);
+  if (f.dataset.form === "modal" && modalSubmit) { const fn = modalSubmit; const btn = f.querySelector("button:not([type=button])"); if (btn) btn.disabled = true; const ok = await fn(fd); if (ok === false) { if (btn) btn.disabled = false; return; } closeModal(); return; }
+  const v = (fd.get("t") || "").trim(); if (!v) return;
+  if (f.dataset.form === "ms") { const p = clone(get("projects", f.dataset.id)); (p.milestones = p.milestones || []).push({ id: nid("ms"), text: v, done: false }); await save("projects", p); }
+  if (f.dataset.form === "dec") { const p = clone(get("projects", f.dataset.id)); (p.decisions = p.decisions || []).push({ id: nid("d"), text: v, at: now() }); await save("projects", p); }
+  if (f.dataset.form === "mem") { const mem = (P().memories || []).slice(); mem.push({ id: nid("mm"), text: v, source: "confirmed", at: now() }); await saveProfile({ memories: mem }); }
+});
+boot();
+</script>
+</body>
+</html>
