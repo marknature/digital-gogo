@@ -9,7 +9,7 @@ export interface Prefs {
   user_id: string; preferred_name: string; tone: "warm" | "concise" | "formal"; language: string; country: string; city: string;
   timezone: string; currency: string; date_format: "day-first" | "month-first"; theme: "light" | "dark" | "system";
   notify_in_app: boolean; notify_email: boolean; notify_reminders: boolean; notify_approvals: boolean; notify_scheduled: boolean;
-  panels: string[]; panel_options: Record<string, { count?: number }>; onboarded: boolean;
+  panels: string[]; panel_options: Record<string, { count?: number }>; onboarded: boolean; form_profile?: FormProfile;
   /** Monthly browser-agent spend cap in USD (server-enforced). Absent on older rows: treat as 150. */
   browser_monthly_cap_usd?: number;
 }
@@ -23,9 +23,17 @@ export interface Project {
 export interface ProjectFile { id: string; user_id: string; project_id: string; name: string; size_bytes: number; mime_type: string; storage_path: string; extracted_text: string | null; created_at: string }
 export interface Conversation { id: string; user_id: string; project_id: string | null; title: string; created_at: string; updated_at: string }
 export interface Attachment { name: string; kind: "image" | "text" | "pdf" | "file"; mediaType?: string; excerpt?: string }
-export interface Ref { kind: "task" | "approval" | "automation" | "project" | "connect" | "memory"; id: string; label?: string }
+export interface FormProfile { first_name?: string; last_name?: string; email?: string; phone?: string; date_of_birth?: string; address?: string; city?: string; postcode?: string; country?: string; username?: string }
+export const FORM_FIELDS: [keyof FormProfile, string][] = [["first_name", "First name"], ["last_name", "Last name"], ["email", "Email"], ["phone", "Phone number"], ["username", "Usual username"], ["date_of_birth", "Date of birth"], ["address", "Street address"], ["city", "City"], ["postcode", "Postcode"], ["country", "Country"]];
+export interface Ref { kind: "task" | "approval" | "automation" | "project" | "connect" | "memory" | "handover"; id: string; label?: string }
 export interface SessionField { label: string; value: string }
-export interface BrowserSession { sid: string; kind: "flights" | "hotels" | "shopping" | "search" | "form" | "email"; type?: "email" | "message"; via?: string; title: string; url: string; fields: SessionField[] }
+export interface SessionResult { summary: string; highlights: { title: string; detail?: string; url?: string }[]; questions: string[]; url: string; title: string; finishedAt: string }
+export interface BrowserSession {
+  sid: string; kind: "flights" | "hotels" | "shopping" | "search" | "form" | "email" | "live"; type?: "email" | "message"; via?: string; title: string; url: string; fields: SessionField[];
+  /** Live sessions: "completed" once the task is done and the browser has been closed. */ status?: "live" | "completed";
+  /** What the finished session found, shown in its window with Gogo's follow-up questions. */ result?: SessionResult;
+  /** The finished session this one carries on from. */ resumedFrom?: string;
+}
 export interface RunStep { id: string; label: string; status: StepStatus; detail?: string }
 export interface MessageMeta {
   refs?: Ref[]; sessions?: BrowserSession[]; run?: { title: string; status: "done" | "waiting" | "failed" | "stopped"; steps: RunStep[] };

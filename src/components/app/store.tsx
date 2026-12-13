@@ -25,7 +25,7 @@ export interface LiveRun {
 }
 export interface SessView { session: BrowserSession; animate: boolean; min: boolean; plan: boolean; convId: string | null }
 export interface OutAttachment { name: string; kind: "image" | "text" | "pdf" | "file"; mediaType?: string; data?: string; text?: string }
-export interface Integrations { local: boolean; google: string | null; microsoft: string | null; webSearch: boolean; emailNotifications: boolean; ai: string | null }
+export interface Integrations { local: boolean; browser: string | null; google: string | null; microsoft: string | null; webSearch: boolean; emailNotifications: boolean; ai: string | null }
 
 interface Store extends Tables {
   userId: string; email: string; profile: Profile; prefs: Prefs; fmt: Fmt; loaded: boolean; integrations: Integrations | null;
@@ -76,7 +76,7 @@ export function GogoProvider({ userId, email, initialProfile, initialPrefs, demo
       const seed = saved?.data ? null : demoData();
       setData(saved?.data || seed!.data); setMessages(saved?.messages || seed!.messages);
       if (saved?.prefs) setPrefs(saved.prefs); if (saved?.profile) setProfile(saved.profile);
-      setIntegrations({ google: "Not available in the demo", microsoft: "Not available in the demo", webSearch: false, emailNotifications: false, ai: null, local: false });
+      setIntegrations({ google: "Not available in the demo", microsoft: "Not available in the demo", browser: null, webSearch: false, emailNotifications: false, ai: null, local: false });
       setLoaded(true); setHydrated(true);
       return;
     }
@@ -239,6 +239,12 @@ export function GogoProvider({ userId, email, initialProfile, initialPrefs, demo
           else if (e.t === "text") set({ text: live.text + e.delta, reading: false });
           else if (e.t === "ref") { set({ refs: [...live.refs, e.ref] }); const tb = REF_TABLE[(e.ref as Ref).kind]; if (tb) refetch(tb, (e.ref as Ref).id); }
           else if (e.t === "session") { set({ sessions: [...live.sessions, e.session] }); setSess({ session: e.session, animate: true, min: false, plan: false, convId: resolvedConv }); }
+          else if (e.t === "session_done") {
+            // The browser closed after finishing; its window stays open and shows the results and Gogo's questions.
+            const done = (x: BrowserSession): BrowserSession => ({ ...x, status: "completed", result: e.result, url: e.result.url || x.url });
+            set({ sessions: live.sessions.some((x) => x.sid === e.sid) ? live.sessions.map((x) => (x.sid === e.sid ? done(x) : x)) : [...live.sessions, done({ sid: e.sid, kind: "live", title: e.result.title || "Browser", url: "", fields: [] })] });
+            setSess((v) => (v && v.session.sid === e.sid ? { ...v, session: done(v.session), min: false, plan: false } : v));
+          }
           else if (e.t === "sources") set({ sources: e.sources });
           else if (e.t === "error") set({ error: e.message });
         }

@@ -6,24 +6,42 @@ import { useGogo } from "./store";
 import { OnboardingModal, TaskModal } from "./modals";
 import { Icon } from "@/components/ui/icons";
 import { SessionWindow } from "@/components/chat/SessionWindow";
+import { Recents } from "@/components/chat/Recents";
 import { fmtDate, partsIn, rel } from "@/lib/dates";
 
-const NAV: [string, string, string][] = [["/home", "Home", "home"], ["/chat", "Chat", "chat"], ["/projects", "Projects", "proj"], ["/tasks", "Tasks", "tasks"], ["/activity", "Activity", "act"], ["/settings", "Settings", "set"]];
+const NAV: [string, string, string][] = [["/chat", "Chat", "chat"], ["/projects", "Projects", "proj"], ["/tasks", "Tasks", "tasks"], ["/activity", "Activity", "act"], ["/settings", "Settings", "set"]];
 
-function useNow(ms = 15000) { const [t, setT] = useState(() => Date.now()); useEffect(() => { const i = setInterval(() => setT(Date.now()), ms); return () => clearInterval(i); }, [ms]); return t; }
+/** Current time, refreshed exactly when the minute changes (and when the tab becomes visible again). */
+export function useNow() {
+  const [t, setT] = useState(() => Date.now());
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => { setT(Date.now()); timer = setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50); };
+    tick();
+    const vis = () => { if (document.visibilityState === "visible") setT(Date.now()); };
+    document.addEventListener("visibilitychange", vis);
+    return () => { clearTimeout(timer); document.removeEventListener("visibilitychange", vis); };
+  }, []);
+  return t;
+}
+/** Wallpaper for the time of day: morning light, afternoon sunset, evening and night dark. */
+export function skyFor(hour: number, dark: boolean) { return dark ? "night" : hour >= 5 && hour < 12 ? "day" : hour >= 12 && hour < 18 ? "dusk" : "night"; }
 
 function Sky() {
-  const g = useGogo(); const now = useNow(60000);
-  const [dark, setDark] = useState(false);
+  const g = useGogo(); const now = useNow();
+  const [dark, setDark] = useState(false); const [mounted, setMounted] = useState(false); useEffect(() => setMounted(true), []);
   useEffect(() => { const m = matchMedia("(prefers-color-scheme: dark)"); const f = () => setDark(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
   const h = partsIn(g.prefs.timezone, now).h;
-  const kind = g.prefs.theme === "dark" || (g.prefs.theme === "system" && dark) ? "night" : h >= 5 && h < 8 ? "dawn" : h >= 8 && h < 17 ? "day" : "dusk";
+  const kind = mounted ? skyFor(h, g.prefs.theme === "dark" || (g.prefs.theme === "system" && dark)) : "day";
   const clouds = [[-10, 8, 60, 26, 0], [45, 2, 55, 22, -20], [70, 30, 50, 30, -40], [5, 55, 65, 30, -10], [50, 70, 70, 35, -55], [25, 35, 40, 18, -30]];
   return <div id="sky" data-sky={kind} aria-hidden="true">{clouds.map(([x, y, w, hh, d], i) => <div key={i} className="cl" style={{ left: `${x}vw`, top: `${y}vh`, width: `${w}vw`, height: `${hh}vh`, animationDelay: `${d}s` }} />)}</div>;
 }
 
 function Clock() {
   const g = useGogo(); const now = useNow();
+  // Always show this device's clock: render only in the browser, never from the server's time.
+  const [mounted, setMounted] = useState(false); useEffect(() => setMounted(true), []);
+  if (!mounted) return <div className="clock" aria-hidden="true" />;
   const md = g.prefs.date_format === "month-first" ? fmtDate(now, g.fmt, { month: "short", day: "numeric" }) : fmtDate(now, g.fmt, { day: "numeric", month: "short" });
   return <div className="clock" aria-hidden="true">{fmtDate(now, g.fmt, { weekday: "short" })}<br />{md}<br />{fmtDate(now, g.fmt, { hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase()}</div>;
 }
@@ -74,6 +92,14 @@ export function Shell({ children }: { children: ReactNode }) {
   const g = useGogo(); const path = usePathname();
   const [pop, setPop] = useState<"search" | "menu" | null>(null);
   const [collapsed, setCollapsed] = useState(false);
+  const router = useRouter();
+  // Recents: a panel beside the chat on wide screens (open unless you hid it), a drawer on smaller ones.
+  const [wide, setWide] = useState(true); const [recents, setRecents] = useState(true); const [drawer, setDrawer] = useState(false);
+  useEffect(() => { try { setRecents(localStorage.getItem("gogo-recents") !== "closed"); } catch { /* ignore */ } const m = matchMedia("(min-width: 1180px)"); const f = () => setWide(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
+  const showRecents = (open: boolean) => { if (wide) { setRecents(open); try { localStorage.setItem("gogo-recents", open ? "open" : "closed"); } catch { /* ignore */ } } else setDrawer(open); };
+  const toggleRecents = () => { if (!path.startsWith("/chat")) { router.push("/chat"); showRecents(true); return; } showRecents(wide ? !recents : !drawer); };
+  useEffect(() => { const f = () => toggleRecents(); addEventListener("gogo-recents", f); return () => removeEventListener("gogo-recents", f); });
+  useEffect(() => { setDrawer(false); }, [path]);
   useEffect(() => { try { setCollapsed(localStorage.getItem("gogo-nav") === "collapsed"); } catch { /* ignore */ } }, []);
   useEffect(() => { setPop(null); }, [path]);
   useEffect(() => { if (g.loaded && !g.prefs.onboarded) g.openModal(<OnboardingModal />); // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -83,16 +109,17 @@ export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => { if (!pop) return; const f = (e: MouseEvent) => { const t = e.target as HTMLElement; if (!t.closest(".pop") && !t.closest("[data-pop]")) setPop(null); }; const k = (e: KeyboardEvent) => { if (e.key !== "Escape") return; const cur = pop; setPop(null); (document.querySelector(`[data-pop="${cur}"]`) as HTMLElement | null)?.focus(); }; addEventListener("mousedown", f); addEventListener("keydown", k); return () => { removeEventListener("mousedown", f); removeEventListener("keydown", k); }; }, [pop]);
 
   const chat = path.startsWith("/chat");
+  const convId = path.match(/^\/chat\/([^/?#]+)/)?.[1] || null;
   const pend = g.approvals.filter((a) => a.state === "awaiting").length;
   const unread = g.notifications.filter((n) => !n.read).length;
   const on = (h: string) => path === h || path.startsWith(h + "/");
   const avatar = g.profile.avatar_url;
   return (
-    <div className={chat ? "chat-on" : ""} style={{ height: "100%" }}>
+    <div className={`${chat ? "chat-on" : ""} ${chat && wide && recents ? "recents-on" : ""}`} style={{ height: "100%" }}>
       <Sky />
       <div id="app">
         <header className="topbar">
-          <Link className={`round glass ${pend ? "dot-on" : ""}`} href="/home" aria-label={`Home${pend ? `, ${pend} waiting for you` : ""}`} title="Home"><Icon name="home" /></Link>
+          <button className={`round glass ${pend ? "dot-on" : ""} ${chat && (wide ? recents : drawer) ? "on" : ""}`} onClick={toggleRecents} aria-label={`Recent conversations${pend ? `, ${pend} waiting for you` : ""}`} aria-pressed={chat && (wide ? recents : drawer)} title="Recents"><Icon name="history" /></button>
           <nav className="tabs-top glass" aria-label="Main"><Link href="/chat" className={chat ? "on" : ""} aria-current={chat ? "page" : undefined}>Chat</Link><Link href="/projects" className={on("/projects") ? "on" : ""} aria-current={on("/projects") ? "page" : undefined}>Projects</Link></nav>
           <div className="top-right">
             <button className="search-pill glass" data-pop="search" aria-haspopup="dialog" aria-expanded={pop === "search"} onClick={() => setPop(pop === "search" ? null : "search")} aria-label="Search"><Icon name="search" /><span>Search</span></button>
@@ -103,13 +130,15 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </header>
         <nav className={`side-nav glass ${collapsed ? "collapsed" : ""}`} aria-label="Sections">
-          {NAV.map(([h, l, i]) => <Link key={h} href={h} className={on(h) ? "on" : ""} aria-label={l} aria-current={on(h) ? "page" : undefined}><Icon name={i} /><span className="tip">{l}</span>{h === "/home" && pend > 0 && <span style={{ position: "absolute", top: 6, right: 6, width: 8, height: 8, borderRadius: "50%", background: "var(--terra)" }} />}</Link>)}
-          <button className="collapse" onClick={() => { const c = !collapsed; setCollapsed(c); try { localStorage.setItem("gogo-nav", c ? "collapsed" : "open"); } catch { /* ignore */ } }} aria-label={collapsed ? "Show navigation" : "Hide navigation"} aria-expanded={!collapsed} title={collapsed ? "Show navigation" : "Hide navigation"}><Icon name="side" size={18} /></button>
+          {NAV.map(([h, l, i]) => <Link key={h} href={h} className={on(h) ? "on" : ""} aria-label={l} aria-current={on(h) ? "page" : undefined}><Icon name={i} /><span className="tip">{l}</span>{h === "/chat" && pend > 0 && <span style={{ position: "absolute", top: 6, right: 6, width: 8, height: 8, borderRadius: "50%", background: "var(--terra)" }} />}</Link>)}
+          <button className="collapse" onClick={() => { const c = !collapsed; setCollapsed(c); try { localStorage.setItem("gogo-nav", c ? "collapsed" : "open"); } catch { /* ignore */ } }} aria-label={collapsed ? "Show navigation" : "Hide navigation"}><Icon name="side" size={18} /></button>
         </nav>
         {chat && <Clock />}
         <main id="main" className={chat ? "chat-main" : ""} style={{ overflow: chat ? "hidden" : "auto" }}>{children}</main>
         <nav className="bottom-tabs glass" aria-label="Sections">{NAV.map(([h, l, i]) => <Link key={h} href={h} className={on(h) ? "on" : ""} aria-current={on(h) ? "page" : undefined}><Icon name={i} />{l}</Link>)}</nav>
       </div>
+      {chat && wide && recents && <Recents current={convId} onClose={() => showRecents(false)} />}
+      {chat && !wide && drawer && <div className="rec-drawer" role="dialog" aria-label="Recent conversations"><Recents drawer current={convId} onPick={() => setDrawer(false)} onClose={() => setDrawer(false)} /><div className="scrim" onClick={() => setDrawer(false)} /></div>}
       {chat && <SessionWindow />}
       {pop === "search" && <SearchPop onClose={() => setPop(null)} />}
       {pop === "menu" && <AccountMenu onClose={() => setPop(null)} />}

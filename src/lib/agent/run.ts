@@ -6,8 +6,9 @@ import type { Attachment, BrowserSession, Message, MessageMeta, Ref, RunStep, St
 import { trunc } from "@/lib/dates";
 import { logActivity } from "@/lib/server/log";
 import { buildContext } from "./prompt";
+import { warmUp } from "@/lib/browser/engine";
 import { getProvider, ProviderError, type Msg, type Part } from "./provider";
-import { runTool, toolDefs, type AgentEvent, type StepHandle, type ToolCtx } from "./tools";
+import { autoFinish, runTool, toolDefs, type AgentEvent, type StepHandle, type ToolCtx } from "./tools";
 
 export interface IncomingImage { mediaType: string; data: string; name: string }
 export interface RunInput {
@@ -17,10 +18,12 @@ export interface RunInput {
   trigger?: "chat" | "automation"; signal: AbortSignal; emit: (e: AgentEvent) => void;
 }
 
-const MAX_ROUNDS = 8;
+const MAX_ROUNDS = 14;
 
 export async function runAgent(inp: RunInput): Promise<{ conversationId: string; messageId: string | null }> {
   const { db, userId, emit, signal } = inp;
+  // Start the browser now, while the AI is still thinking, so a first browsing step doesn't wait for it.
+  warmUp();
 
   // 1. Conversation + user message
   let conv: { id: string; project_id: string | null; title: string };
@@ -102,6 +105,8 @@ export async function runAgent(inp: RunInput): Promise<{ conversationId: string;
     // 4. Plan / select tools / execute, round by round
     for (let round = 0; round < MAX_ROUNDS; round++) {
       if (signal.aborted) { stopped = true; break; }
+      // Keep the request small: older tool results (e.g. pages already read) are shortened.
+      for (let i = 0; i < convo.length - 1; i++) for (const p of convo[i].parts) if (p.type === "tool_result" && p.content.length > 900) p.content = p.content.slice(0, 900) + " …(shortened)";
       let roundText = "";
       let result;
       for (let attempt = 0; ; attempt++) {
@@ -111,7 +116,7 @@ export async function runAgent(inp: RunInput): Promise<{ conversationId: string;
         } catch (e) {
           const pe = e instanceof ProviderError ? e : new ProviderError(String(e), false, "Something went wrong.");
           if (pe.message === "aborted" || signal.aborted) { stopped = true; break; }
-          if (pe.retryable && !roundText && attempt < 2) { await new Promise((r) => setTimeout(r, 1500 * (attempt + 1))); continue; }
+          if (pe.retryable && !roundText && attempt < 3) { await new Promise((r) => setTimeout(r, Math.min(pe.retryAfterMs ?? 1500 * (attempt + 1), 25_000))); continue; }
           throw pe;
         }
       }
@@ -132,6 +137,8 @@ export async function runAgent(inp: RunInput): Promise<{ conversationId: string;
       convo.push({ role: "user", parts: results });
       if (round === MAX_ROUNDS - 1) note = "Gogo reached its step limit for one reply. Ask it to carry on.";
     }
+    // A finished browser task ends its session, and the window shows the results and Gogo's questions.
+    if (!stopped && !signal.aborted && !note && providerName !== "preview") await autoFinish(ctx, text).catch((e) => console.error("[gogo] finishing session", e));
   } catch (e) {
     error = e instanceof ProviderError ? e.userMessage : (e as Error).message || "Something went wrong.";
     if (inp.trigger !== "chat") console.error("agent run failed", e);

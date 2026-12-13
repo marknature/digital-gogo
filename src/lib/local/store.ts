@@ -18,7 +18,7 @@ const SERVER_ONLY = new Set(["service_tokens", "oauth_states"]);
 
 const DEFAULTS: Record<string, Row> = {
   profiles: { full_name: "", avatar_url: null },
-  user_preferences: { preferred_name: "", tone: "warm", language: "English", country: "Zimbabwe", city: "", timezone: "Africa/Harare", currency: "USD", date_format: "day-first", theme: "system", notify_in_app: true, notify_email: false, notify_reminders: true, notify_approvals: true, notify_scheduled: true, panels: ["today", "priority", "followups", "bills", "travel", "reminders"], panel_options: {}, onboarded: false },
+  user_preferences: { preferred_name: "", tone: "warm", language: "English", country: "Zimbabwe", city: "", timezone: "Africa/Harare", currency: "USD", date_format: "day-first", theme: "system", notify_in_app: true, notify_email: false, notify_reminders: true, notify_approvals: true, notify_scheduled: true, panels: ["today", "priority", "followups", "bills", "travel", "reminders"], panel_options: {}, onboarded: false, form_profile: {} },
   memories: { source: "confirmed" },
   projects: { purpose: "", next_step: "", status: "active", archived: false, decisions: [], milestones: [] },
   project_files: { size_bytes: 0, mime_type: "application/octet-stream", extracted_text: null },
@@ -213,6 +213,7 @@ export function signIn(email: string, password: string): LocalUser {
   if (!u || !verify(password, u.password)) throw new Error("Invalid login credentials");
   return pub(u);
 }
+export function localSecret() { return load().meta.secret; }
 export function getAuthUser(id: string): LocalUser | null { const u = load().auth_users.find((x) => x.id === id); return u ? pub(u) : null; }
 export function updateAuthUser(id: string, p: { email?: string; password?: string }) {
   const data = load(); const u = data.auth_users.find((x) => x.id === id); if (!u) throw new Error("Account not found");
